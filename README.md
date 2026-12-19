@@ -23,7 +23,7 @@
 
 ## 装进 AStudio
 
-需要 Windows、Python 3.12 和 AStudio。`<作品>` 换成这个文件夹的完整路径，`<acode>` 换成 AStudio 安装目录里的 `resources\bin\acode-windows-x64.exe`。
+需要 Windows、Python 3.12 和 AStudio。先把仓库下载下来（`git clone`，或者在 GitHub 上点 Code → Download ZIP 再解压）。下面的 `<作品>` 换成这个文件夹的完整路径，`<acode>` 换成 AStudio 安装目录里的 `resources\bin\acode-windows-x64.exe`。
 
 1. 运行 `python 测试插件.py`，全部通过再往下走。
 2. 运行 `<acode> plugin marketplace add <作品>`，再运行 `<acode> plugin add duigeshu@duigeshu-local`。

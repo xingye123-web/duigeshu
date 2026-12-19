@@ -24,7 +24,7 @@ class TestStepLiteratureTable(unittest.TestCase):
     def test_table_structure_seeds_and_verbatim_quotes(self) -> None:
         csv_path = DIR / "对比表.csv"
         self.assertTrue(csv_path.exists())
-        with csv_path.open("r", encoding="utf-8", newline="") as f:
+        with csv_path.open("r", encoding="utf-8-sig", newline="") as f:
             rows = list(csv.DictReader(f))
 
         self.assertGreaterEqual(len(rows), 20)
