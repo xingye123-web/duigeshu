@@ -286,7 +286,8 @@ function method(m) {
 }
 
 // ---------- 别人怎么说 ----------
-const T = COPY.talk, talk = $('#talk'), MAX = 14000, at = v => Math.min(100, v / MAX * 100) + '%';
+const T = COPY.talk, talk = $('#talk'), at = v => v / MAX * 100 + '%';
+let MAX = 14000;
 let talked = '';
 $('#ask').textContent = T.open; $('#talkTitle').textContent = T.title;
 function showTalk(on) { if (on) { lab.hidden = true; $('#swap').setAttribute('aria-expanded', false); } talk.hidden = !on; $('#ask').setAttribute('aria-expanded', on); }
@@ -302,14 +303,18 @@ function others(o) {
   $('#talkNote').textContent = o ? T.note : T.none; $('#axis').replaceChildren(); $('#rows').replaceChildren();
   if (!o) return;
   const mine = o['圈的数'];
-  for (let v = 0; v <= 12000; v += 4000) if (!mine || Math.abs(v - mine) > 1300) { const s = el('span', num(v)); s.style.left = at(v); $('#axis').append(s); }
+  MAX = Math.max(14000, Math.ceil((Math.max(mine || 0, ...o['论文'].map(r => r.high)) + 2000) / 1000) * 1000);
+  for (let v = 0; v <= MAX - 2000; v += 4000) if (!mine || Math.abs(v - mine) > 1300) { const s = el('span', num(v)); s.style.left = at(v); $('#axis').append(s); }
   if (mine) { const s = el('span', num(mine), 'mine'); s.style.left = at(mine); $('#axis').append(s); }
   const first = el('li', null, 'first'), h = o['来历'];
   first.append(el('span', h['年份'], 'who'), el('p', h['名字'] + '。' + h['说明'], 'why'), source(h['原句'], h['链接']));
   for (const r of o['论文']) {
-    const li = el('li'), t = el('div', null, 'track'), bar = el('i', null, r.low === r.high ? 'dot' : ''), n = el('b', r.low === r.high ? num(r.low) : num(r.low) + '–' + num(r.high));
-    bar.style.left = at(r.low); if (r.low !== r.high) bar.style.width = `calc(${at(r.high)} - ${at(r.low)})`;
-    if (r.high > 10500) { n.style.right = `calc(100% - ${at(r.low)})`; } else n.style.left = at(r.high);
+    // 原句写成一段范围才画长条；两种结果各有一个数时，画成两个点
+    const li = el('li'), t = el('div', null, 'track'), range = r.low !== r.high && r['是一段范围'], two = r.low !== r.high && !range;
+    const bar = el('i', null, range ? '' : 'dot'), n = el('b', r.low === r.high ? num(r.low) : num(r.low) + (range ? '–' : ' 和 ') + num(r.high));
+    if (two) { const d = el('i', null, 'dot'); d.style.left = at(r.high); t.append(d); }
+    bar.style.left = at(r.low); if (range) bar.style.width = `calc(${at(r.high)} - ${at(r.low)})`;
+    if (r.high > MAX * .75) { n.style.right = `calc(100% - ${at(r.low)})`; } else n.style.left = at(r.high);
     if (mine) { const u = el('u'); u.style.left = at(mine); t.append(u); }
     const foot = el('div', null, 'foot'); foot.append(el('p', r['为什么'], 'why'), source(r['题目'] + ' “' + r['原句'] + '”', r['链接']));
     t.append(bar, n); li.append(el('span', r['谁'], 'who'), t, foot);

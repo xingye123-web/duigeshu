@@ -54,6 +54,8 @@ class Plugin(unittest.TestCase):
             args.setdefault('who', '照原句')
             if 'circle_id' not in args:
                 args['circle_id'] = self.circle(str(args.get('reported') or args.get('part')))
+            if args.get('reread') and not args.pop('straight', False):      # 正常流程：先算一次，被要求重读以后才带 reread
+                self.call(name, **{**args, 'reread': False})
         r = self.rpc('tools/call', {'name': name, 'arguments': args})
         return json.loads(r['content'][0]['text'])
 
@@ -134,13 +136,13 @@ class Plugin(unittest.TestCase):
         heard, seen = [], []
         for n in (85673, 93271, None):                        # 两组真步数，再加一次根本没放文件
             a = [self.rpc('tools/call', {'name': 'sample_steps', 'arguments': {}}),
-                 self.rpc('tools/call', {'name': 'save_counter', 'arguments': {'code': self.COUNT, 'about': '每分钟够数才算'}})]
+                 self.rpc('tools/call', {'name': 'save_counter', 'arguments': {'code': self.COUNT, 'about': '每分钟够数才算', 'other_rule': True}})]
             if n:
                 r = self.post('steps', csv=f'time,steps\n2025-01-01T08:00,{n}\n2025-01-01T08:01,3\n', params={'min_steps': 10, 'gap': 1})
                 self.assertEqual((r['total'], r['daily']), (str(n), n))
                 self.assertEqual(self.post('steps', csv=f'坏文件{n}', params={'min_steps': 10, 'gap': 1}), {'error': 'file'})
             state = urllib.request.urlopen(self.url + 'api/state', timeout=5).read().decode()
-            a.append(self.rpc('tools/call', {'name': 'save_counter', 'arguments': {'code': self.COUNT, 'about': '每分钟够数才算'}}))
+            a.append(self.rpc('tools/call', {'name': 'save_counter', 'arguments': {'code': self.COUNT, 'about': '每分钟够数才算', 'other_rule': True}}))
             heard.append(json.dumps(a, ensure_ascii=False))
             seen.append(state)
         self.assertEqual(heard[0], heard[1])
@@ -180,7 +182,7 @@ class Plugin(unittest.TestCase):
             self.assertIn(says, self.call('show_others', rows=[good[1], {**good[0], **bad}])['没有完成'])
 
     def test_parameters_change_the_answer(self):
-        self.call('save_counter', code=self.COUNT, about='每分钟够数才算')
+        self.call('save_counter', code=self.COUNT, about='每分钟够数才算', other_rule=True)
         csv = json.loads(urllib.request.urlopen(self.url + 'api/fake', timeout=5).read())['csv']
         got = [self.post('steps', csv=csv, params={'min_steps': k, 'gap': 1})['daily'] for k in (0, 10, 60)]
         self.assertEqual(got, sorted(got, reverse=True))
@@ -223,7 +225,7 @@ class Plugin(unittest.TestCase):
         self.assertNotIn('ukb_mortality_acc_7y', ids)          # 口径不可比的不给选
 
     def prevalence(self, part, **a):
-        text = f'Of the 502,401 participants, {part} had T2D at baseline.'
+        text = f'Of the 502,401 UK Biobank participants, {part} had T2D at baseline.'
         return self.call('check_number', circle_id=self.circle(part, text), kind='profile', quotes=[text], metric='prevalence',
                          part=part, total='502401', reference_id='ukb_prevalence_baseline_t2d', who='基线患病人数和全队列人数', **a)
 
@@ -306,6 +308,67 @@ class Plugin(unittest.TestCase):
     def test_rejected_number_stays_rejected(self):
         r = self.one('Of 100 patients, 25 responded (25%).', kind='percentage', part='99999', total='100', reported='25%')
         self.assertIn('99999', self.call('show_card', check_id=r['check_id'], note='原文共99999例。')['没有完成'])
+
+    # ---- 0.6.0：GPT 当评委审仓库时找出的漏洞 ----
+    def test_superscript_exponent(self):
+        for n in ('2.14 × 10⁻³', '2.14 × 10^-3', '2.14 ×10 −3', '2.14 × 10', '2.14e-3'):
+            r = self.one(f'An increase from 2 to 4, or {n} (100%).', kind='change', before='2', after='4', reported='2.14')
+            self.assertEqual((r['结果'], r['数都在原文里']), ('无法核验', False), (n, r))
+        r = self.one('Of 100³ patients, 25 responded (25%).', kind='percentage', part='25', total='1003', reported='25%')
+        self.assertEqual(r['数都在原文里'], False, r)                     # 脚注的 ³ 不能粘成 1003
+
+    def test_reference_needs_database_name(self):
+        text = 'An unrelated hospital: of 500 patients, 120 had diabetes.'
+        a = dict(circle_id=self.circle('120', text), kind='profile', metric='prevalence', part='120', total='500',
+                 reference_id='ukb_prevalence_baseline_t2d', who='病人', reread=True)
+        r = self.call('check_number', quotes=[text], **a)
+        self.assertEqual(r['结果'], '无法核验', r)
+        self.assertIn('没有写明数据来自 UK Biobank', str(r['可能的正当原因']))
+
+    def test_reread_cannot_be_skipped(self):
+        text = 'In group B, 4003 of 4604 people (61.0%) finished.'
+        a = dict(circle_id=self.circle('61.0%', text), kind='percentage', quotes=[text], part='4003', total='4604', reported='61.0%', who='走完的人')
+        self.assertEqual(self.call('check_number', reread=True, straight=True, **a)['结果'], '无法核验')
+        self.assertEqual(self.call('check_number', reread=True, straight=True, **a)['结果'], '不一致')
+
+    def test_old_card_cannot_move_to_new_paper(self):
+        old = self.call('check_number', kind='percentage', quotes=[Q2], part='118381', total='502401', reported='23.6%')['check_id']
+        other = Path(self.tmp.name) / 'second.pdf'
+        other.write_bytes(b'%PDF-1.4 second')
+        self.call('open_paper', path=str(other))
+        self.post('text', doc=2, pages=['Of 100 patients, 25 responded (25%).'])
+        self.assertIn('没有这个 check_id', self.call('show_card', check_id=old)['没有完成'])
+        out = self.call('save_report', folder=self.tmp.name)                # 换走的那篇没存，也还在
+        self.assertEqual(json.loads(Path(out['数据']).read_text('utf8'))['论文'], '论文.pdf')
+        self.assertIn('还没有', self.call('save_report', folder=self.tmp.name)['没有完成'])
+
+    def test_note_numbers_come_from_this_check(self):
+        k = self.call('check_number', kind='percentage', quotes=[Q2], part='118381', total='502401', reported='23.6%')['check_id']
+        self.assertIn('19624', self.call('show_card', check_id=k, note='剩下 19,624 人。')['没有完成'])   # 论文里有，但不是这一条的
+        self.assertIn('贴到', self.call('show_card', check_id=k, note='118,381 人有 2 型糖尿病，是 23.6%。')['状态'])
+
+    def test_others_keep_direction(self):
+        banach = {'id': '37555441', 'low': '2337', 'high': '3867'}
+        lee = {'id': '31141585', 'low': '7500', 'high': '7500', 'why': '老年女性'}
+        range_ = {'id': '35247352', 'low': '8000', 'high': '10000', 'why': '60 岁以下的人'}
+        self.assertIn('低于', self.call('show_others', rows=[lee, {**banach, 'why': '低于这个步数段就开始有保护'}])['没有完成'])
+        self.assertIn('最优', self.call('show_others', rows=[lee, {'id': '32207799', 'low': '8000', 'high': '12000', 'why': '最优剂量'}])['没有完成'])
+        self.call('show_others', rows=[range_, {**banach, 'why': '2337 是心血管死亡，3867 是全部死亡'}])
+        rows = json.load(urllib.request.urlopen(self.url + 'api/state', timeout=5))['others']['论文']
+        self.assertEqual([x['是一段范围'] for x in rows], [False, True])
+
+    def test_code_must_count_right(self):
+        bad = {'总是 0': 'return 0', '不看参数': 'total = 0\n    for r in rows:\n        total = total + r["steps"]\n    return total'}
+        for body in bad.values():
+            self.assertIn('结果不像', self.call('save_counter', code='def count(rows, params):\n    ' + body, about='x')['没有完成'])
+        loose = 'def count(rows, params):\n    t = 0\n    for r in rows:\n        if r["steps"] >= params["min_steps"] + params["gap"]:\n            t = t + r["steps"]\n    return t'
+        self.assertIn('应该得', self.call('save_counter', code=loose, about='x')['没有完成'])
+        self.assertIn('网址', self.call('save_counter', code=loose, about='x', other_rule=True))
+
+    def test_two_circles_in_a_row(self):
+        first = self.circle('22,309')
+        self.circle('238')
+        self.assertIn(first, [c['circle_id'] for c in self.call('wait_circle', seconds=1)['用户刚才还圈了']])
 
     def test_search(self):
         self.assertEqual(self.call('search_paper', words='calibration')['结果'][0]['页'], 1)

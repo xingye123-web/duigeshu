@@ -1,6 +1,6 @@
 {
   "name": "duigeshu",
-  "version": "0.5.4",
+  "version": "0.6.0",
   "description": "圈住论文里的一个数，用本机程序重算，把出处、算式和可能的正当原因贴在旁边；也能用本机的步数表换个数法重算。",
   "author": { "name": "对个数团队" },
   "license": "MIT",

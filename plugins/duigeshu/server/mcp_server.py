@@ -20,7 +20,7 @@ from desk import Desk                                     # noqa: E402
 import others                                             # noqa: E402
 from evidence import canon, fake_quotes, invented, numbers, other_pair, rude, verify   # noqa: E402
 
-VERSION = '0.5.4'
+VERSION = '0.6.0'
 DESK = Desk()
 KINDS = ['reconcile', 'percentage', 'pvalue', 'grim', 'errorbar', 'profile', 'onesample', 'change']
 NOT_FROM_PAPER = {'kind', 'quotes', 'circle_id', 'reference_id', 'test', 'tail', 'disjoint', 'weighted',
@@ -62,6 +62,7 @@ def wait_circle(seconds=45):
     return {'circle_id': c['id'], '页': c['page'], '圈里的字': c['inside'], '同一行': c['row'],
             '同一列上方': c['column'], '前后文': c['context'],
             '来源': '用户照着图片打的字' if c['typed'] else '论文自带的文字',
+            **({'用户刚才还圈了': c['missed'], '提醒': '这几个还没查。先查最新的，查完问用户要不要接着查。'} if c['missed'] else {}),
             '下一步': '缺数就用 search_paper 找，别猜。凑齐以后调用 check_number。'}
 
 
@@ -79,7 +80,7 @@ def reference_menu():
 
 
 def far_from(value, ref, times=2):
-    """定义不同，比例差一点很正常。差到两倍以上才值得提醒。两倍是我们定的保守线，不是统计检验。"""
+    """定义不同，比例差一点很正常。高过上限两倍，或低过下限一半，才值得提醒。这条线是我们定的，比较保守，不是统计检验。"""
     return value > float(ref['high_pct']) * times or value < float(ref['low_pct']) / times
 
 
@@ -87,6 +88,22 @@ def widest(ref):
     """同一个库、同一个指标里查到过的最宽口径，连不能直接比的也算。用来判断“口径不同”够不够解释差距。"""
     same = [r for r in references().values() if r['metric'] == ref['metric'] and r['database'] == ref['database']]
     return max(same, key=lambda r: float(r['high_pct']))
+
+
+NAMES = {'UK Biobank': r'UK\s*Biobank|\bUKB\b'}
+
+
+def names_database(ref, texts):
+    """引文里有没有写明用的就是这个数据库。没写就不能拿它的参照值来比。"""
+    return any(re.search(NAMES.get(ref['database'], re.escape(ref['database'])), ' '.join(t.split()), re.I) for t in texts)
+
+
+def seen_numbers(circle, places, values=(), ref=None):
+    """说明文字里可以出现的数：圈旁边的、这次引文里的、这次填进去的、这次用的参照值里的。论文别处的数不算。"""
+    texts = [circle[k] for k in ('inside', 'row', 'column', 'context')] + [t for _, t in places] + [str(v) for v in values]
+    if ref:
+        texts.append(json.dumps(ref, ensure_ascii=False))
+    return {t.v for x in texts for t in numbers(x)} | {str(n) for n, _ in places}
 
 
 def flat(v):
@@ -101,9 +118,6 @@ def check_number(**a):
     circle = next((c for c in DESK.circles if c['id'] == a.get('circle_id')), None)
     if not circle:
         raise ValueError('没有这个 circle_id，请先用 wait_circle 取用户圈的数')
-    talk = invented(str(a.get('who', '')), paper.all_numbers())
-    if talk:
-        raise ValueError('who 里有论文里没有的数：' + '、'.join(talk))
     claim = {k: v for k, v in a.items() if k not in ('quotes', 'circle_id', 'reference_id', 'who', 'reread', 'verified',
                                                      'read_flags', 'original', 'source', 'reference', 'comparable')}
     if a['kind'] == 'onesample' and a.get('reference') is not None:
@@ -118,15 +132,19 @@ def check_number(**a):
     if not mine and not any(r['circle_id'] == circle['id'] and not r['顺着查到的'] for r in DESK.checks):
         raise ValueError(f'用户圈的是“{circle["inside"]}”，这次算的数里没有它。请先核对圈里的数。')
     places, flags, missing = verify(paper, quotes, wanted)
-    claim['source'] = '；'.join(f'{paper.place(n)}：“{" ".join(t.split())[:120]}”' for n, t in places) if places else ''
+    ref = references().get(str(a.get('reference_id', ''))) if a['kind'] == 'profile' else None
+    talk = invented(str(a.get('who', '')), seen_numbers(circle, places, wanted, ref))
+    if talk:
+        raise ValueError('who 里有引文里没有的数：' + '、'.join(talk) + '。请删掉，或者把写着它的那句原文也放进 quotes。')
+    short = lambda t: t if len(t) <= 400 else t[:400] + '…（后面省略，全文在存下来的数据文件里）'
+    claim['source'] = '；'.join(f'{paper.place(n)}：“{short(" ".join(t.split()))}”' for n, t in places) if places else ''
     if flags:
         claim['read_flags'] = flags
     claim['verified'] = bool(places) and not flags and not missing      # 只有程序能打这个勾
-    if a['kind'] == 'profile':
-        ref = references().get(str(a.get('reference_id', '')))
-        if ref:
-            claim['reference'] = ref
-            claim['comparable'] = ref.get('comparable') is True
+    named = bool(ref) and names_database(ref, [t for _, t in places])
+    if named:
+        claim['reference'] = ref
+        claim['comparable'] = ref.get('comparable') is True
     out = check(claim)
     if missing and out['结果'] != '吻合':
         out['可能的正当原因'].insert(0, '这些数不在引文里，请补上出处：' + '、'.join(missing))
@@ -135,8 +153,12 @@ def check_number(**a):
         out['可能的正当原因'].insert(0, '算得通，但这些数不在引文里：' + '、'.join(missing))
         out['建议'] = '补充证据或确认口径后再核验。'
     beyond = ''
-    ref = claim.get('reference') if a['kind'] == 'profile' else None
-    if a['kind'] == 'profile' and not ref:
+    if ref and not named:
+        out['结果'] = '无法核验'
+        out['可能的正当原因'] = [f'引文里没有写明数据来自 {ref["database"]}，不能拿它的参照值来比']
+        out['建议'] = f'在论文里找写明 {ref["database"]} 的那一句，一起放进 quotes 再算；找不到就停在无法核验。'
+        ref = None
+    elif a['kind'] == 'profile' and not ref:
         out['可能的正当原因'] = ['还没有同一个数据库、同一口径的参照值']
     elif ref and out['结果'] == '不一致':
         ratio = 100 * float(claim['part']) / float(claim['total'])
@@ -147,7 +169,8 @@ def check_number(**a):
                                   + '，先查这一步是怎么筛人的')
             top = widest(ref)
             if high and ratio > float(top['high_pct']):
-                beyond = f"查到的最宽口径也只有 {top['high_pct']}%（{top['definition'].split('：')[0]}），光是诊断口径不同，不容易差这么多"
+                beyond = (f"诊断口径更宽时比例会高一些。查到的最高一组是 {top['high_pct']}%（{top['definition'].split('：')[0]}），"
+                          '但那是另一群人，只作背景，不能拿来下结论')
                 out['可能的正当原因'].insert(1, beyond)
         else:
             out['结果'] = '无法核验'
@@ -163,7 +186,8 @@ def check_number(**a):
             out['结果'] = '无法核验'
             out['可能的正当原因'].insert(0, f'附近原文里的 {pair[0]} ÷ {pair[1]} 正好得到这个比例，可能是我挑错了分子或分母')
             out['建议'] = '先确认这个比例说的是哪一群人。'
-        elif a.get('reread') is not True or not str(a.get('who', '')).strip():
+        elif a.get('reread') is not True or not str(a.get('who', '')).strip() \
+                or not any(r['circle_id'] == circle['id'] and r['算法'] == a['kind'] and r['要求重读'] for r in DESK.checks):
             out['结果'] = '无法核验'
             out['可能的正当原因'].insert(0, '初算没对上，还没有重读原文')
             out['建议'] = '重读原文，确认每个数指的是谁，再算一次。'
@@ -173,8 +197,10 @@ def check_number(**a):
                           + (beyond + '。' if beyond else '') + '请确认论文说的是同一种人、同一段时间，分母是不是全库。'
                           + ('都确认了就带 reread=true 再算一次。' if beyond else '不是同一口径就不要再算，按无法核验贴卡。'))
     with DESK.lock:
-        rec = {'check_id': f'K{len(DESK.checks) + 1}', '时间': time.strftime('%Y-%m-%d %H:%M:%S'),
-               'circle_id': circle['id'], '顺着查到的': not mine, '算法': a['kind'], '数都在原文里': claim['verified'], '每个数指谁': str(a.get('who', ''))[:300], **out}
+        rec = {'check_id': f'K{DESK.new_id("check")}', '时间': time.strftime('%Y-%m-%d %H:%M:%S'),
+               'circle_id': circle['id'], '顺着查到的': not mine, '算法': a['kind'], '数都在原文里': claim['verified'], '每个数指谁': str(a.get('who', ''))[:300], '要求重读': bool(again),
+               '引文全文': [{'页': n, '原文': ' '.join(t.split())} for n, t in places], **out}
+        ALLOWED[rec['check_id']] = allowed_numbers(rec, seen_numbers(circle, places, (), ref))
         DESK.checks.append(rec)
         DESK.status = 'work'
         DESK.touch()
@@ -187,11 +213,11 @@ def check_number(**a):
          **({'可用的参照值': reference_menu()} if a['kind'] == 'reconcile' and out['结果'] == '吻合' else {})}
 
 
-def allowed_numbers(rec):
-    """解读里可以出现的数：论文里有的、参照表里有的；核对过原文的，再加上算式里的。"""
-    pool = set(DESK.paper.all_numbers()) if DESK.paper else set()
-    for ref in references().values():
-        pool |= {t.v for t in numbers(json.dumps(ref, ensure_ascii=False))}
+ALLOWED = {}            # 每条核对记录的解读里可以出现哪些数
+
+
+def allowed_numbers(rec, pool):
+    """解读里可以出现的数：圈旁边的、这次引文和参照值里的；核对过原文的，再加上算式里的。"""
     if rec['数都在原文里']:
         for t in numbers(rec['算式'] + '；' + '；'.join(rec['可能的正当原因'])):
             pool.add(t.v)
@@ -204,9 +230,9 @@ def show_card(check_id, note=''):
     rec = next((r for r in DESK.checks if r['check_id'] == check_id), None)
     if not rec:
         raise ValueError('没有这个 check_id，请先调用 check_number')
-    bad = invented(note, allowed_numbers(rec))
+    bad = invented(note, ALLOWED[check_id])
     if bad:
-        raise ValueError('解读里有程序没算过、论文里也没有的数：' + '、'.join(bad) + '。请删掉，或者先用 check_number 算。')
+        raise ValueError('解读里有程序没算过、这次引文里也没有的数：' + '、'.join(bad) + '。请删掉，或者先用 check_number 算。')
     fake = fake_quotes(DESK.paper, note)
     if fake:
         raise ValueError('这句引文在论文里找不到：' + '；'.join(fake))
@@ -222,24 +248,32 @@ def show_card(check_id, note=''):
 
 
 def save_report(folder=''):
-    if not DESK.checks:
-        raise ValueError('还没有任何核对记录')
+    """这一篇和刚才换走的几篇，没存过的都存下来，一篇一份。"""
     out = Path(folder or '.').expanduser().resolve()
     if not out.is_dir():
         raise ValueError(f'没有这个文件夹：{out}')
-    stamp, paper = time.strftime('%Y%m%d-%H%M%S'), DESK.paper
+    with DESK.lock:
+        jobs = DESK.past + ([(DESK.paper, list(DESK.checks), list(DESK.cards))] if DESK.checks else [])
+        if not jobs:
+            raise ValueError('还没有任何核对记录')
+        stamp = time.strftime('%Y%m%d-%H%M%S')
+        files = [write_report(out / (f'对个数-{stamp}' + (f'-{i}' if i else '')), *job) for i, job in enumerate(reversed(jobs))]
+        DESK.past, DESK.saved = [], len(DESK.checks)
+    return {**files[0], **({'换走的论文也存了': files[1:]} if files[1:] else {})}
+
+
+def write_report(base, paper, checks, cards):
     data = {'工具': f'对个数 {VERSION}', '生成时间': time.strftime('%Y-%m-%d %H:%M:%S'),
             '论文': paper and paper.name, '论文 SHA-256': paper and paper.sha256,
-            '核对记录': DESK.checks, '结论卡': DESK.cards}
-    base = out / f'对个数-{stamp}'
+            '核对记录': checks, '结论卡': cards}
     base.with_suffix('.json').write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
-    notes = {c['check_id']: c['解读'] for c in DESK.cards}
+    notes = {c['check_id']: c['解读'] for c in cards}
     e = lambda s: html.escape(str(s))
     rows = ''.join(f'<section><h2>{e(r["圈住的数"])}　{e(r["结果"])}</h2><dl>'
                    + ''.join(f'<dt>{k}</dt><dd>{e("；".join(r[k]) if isinstance(r[k], list) else r[k]) or "无"}</dd>'
                              for k in ('出处', '每个数指谁', '算式', '可能的正当原因', '建议'))
                    + (f'<dt>Spark 的解读</dt><dd>{e(notes[r["check_id"]])}</dd>' if notes.get(r['check_id']) else '')
-                   + '</dl></section>' for r in DESK.checks)
+                   + '</dl></section>' for r in checks)
     base.with_suffix('.html').write_text(
         '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>对个数：核对记录</title>'
         '<style>body{max-width:46rem;margin:3rem auto;padding:0 1rem;font:16px/1.75 "Microsoft YaHei",sans-serif;color:#1d2328}'
@@ -274,13 +308,12 @@ def sample_steps():
     return DESK.lab.sample()
 
 
-def save_counter(code, about=''):
-    out = DESK.lab.save(code, about)
-    if not DESK.server:
-        open_paper()
+def save_counter(code, about='', other_rule=False):
+    out = DESK.lab.save(code, about, other_rule)
+    url = DESK.url()
     with DESK.lock:
         DESK.touch()
-    return out
+    return {**out, '网址': url, '怎么打开': f'页面没开着的话，把这一行写给用户：[打开页面，算我的步数]({url})'}
 
 
 S, N, B = {'type': 'string'}, {'type': 'number'}, {'type': 'boolean'}
@@ -307,7 +340,7 @@ TOOLS = [
          'pvalue：test、stat、df、tail、reported（如 "p<0.001"）；r 的 df 是 n−2；F 的 df 写 [分子,分母]。'
          'grim 整数数据的均值：n、reported、integer_data=true。errorbar 误差棒：values、reported。'
          'onesample 均值、标准差、人数反推单样本 t 和 Cohen d：mean、sd、n、reference（和谁比，例如量表中点，论文没写就别填）、reported_t、reported_d。change 变化幅度：before、after、reported（如 "25%"）。'
-         'profile 人群比例和同库参照比：metric、part、total、reference_id；没有参照就不填 reference_id。',
+         'profile 人群比例和同库参照比：metric、part、total、reference_id；quotes 里要有一句写明数据来自哪个数据库；没有参照就不填 reference_id。',
          {'circle_id': {'type': 'integer', 'description': 'wait_circle 给的编号'}, 'kind': {**S, 'enum': KINDS}, 'quotes': {**L, 'description': '论文原句，可以给几句'}, 'reported': S,
           'total': S, 'part': S, 'excluded': L, 'disjoint': B, 'test': {**S, 'enum': ['t', 'F', 'chi2', 'r']},
           'stat': S, 'df': {'type': 'array', 'items': S}, 'tail': {**S, 'enum': ['two-sided', 'greater', 'less']},
@@ -326,7 +359,8 @@ TOOLS = [
              'required': ['id', 'low', 'high', 'why']}}}, ['rows']),
     spec('sample_steps', sample_steps, '用户想把论文里的数法换到自己的步数上时用。返回一小段随机生成的假步数和写法要求，不含用户的任何数据。', {}, ro=True),
     spec('save_counter', save_counter, '交上你写的 count(rows, params) 函数。程序只在假步数上试跑；通过后放到本机页面，由用户自己选文件、调参数。用户的结果不会返回给你。',
-         {'code': {**S, 'description': '纯文本 Python 函数'}, 'about': {**S, 'description': '一两句大白话说明这种数法，给普通人看，不写变量名'}}, ['code', 'about']),
+         {'code': {**S, 'description': '纯文本 Python 函数'}, 'about': {**S, 'description': '一两句大白话说明这种数法，给普通人看，不写变量名'},
+          'other_rule': {**B, 'description': '用户自己要求了和写法要求不一样的数法时才填 true。不填就按标准答案核对'}}, ['code', 'about']),
     spec('save_report', save_report, '把全部核对记录存成网页和 JSON，带论文指纹。folder 是要存到的文件夹。', {'folder': S}),
 ]
 

@@ -86,6 +86,13 @@ def why_not(code):
     return '不能用的写法：' + '，'.join(sorted(found, key=found.get)[:8]) if found else ''
 
 
+# 自己编的一小串每分钟步数，默认数法该得多少是手算的：停顿、卡线、单独一分钟、走到最后一行都有
+SMALL = [20, 0, 20, 0, 0, 0, 30, 30, 5, 30, 0, 0, 9, 10, 11, 0, 0, 0, 50, 0, 0, 25, 25]
+SMALL_CSV = 'time,steps\n' + ''.join(f'2025-01-01T08:{i:02d},{n}\n' for i, n in enumerate(SMALL))
+HAND = [({'min_steps': 10, 'gap': 1}, 201), ({'min_steps': 10, 'gap': 0}, 131),
+        ({'min_steps': 10, 'gap': 2}, 251), ({'min_steps': 25, 'gap': 1}, 140)]
+
+
 class Lab:
     """只记住一份算法。用户的表和结果一概不留，也不写进磁盘。"""
 
@@ -103,17 +110,28 @@ class Lab:
         return {'说明': '下面是随机生成的假步数，不是用户的。用户的步数只在本机页面上算，你看不到，也不要去找。', '写法': RULES,
                 '假步数的前 30 行': fake_rows()[:30], '下一步': '要求都写在这里了，不用去翻插件的源码。写好直接调用 save_counter，程序会在假步数上替你试跑。'}
 
-    def save(self, code, about=''):
+    def save(self, code, about='', other_rule=False):
         if not isinstance(code, str) or not code.strip():
             raise ValueError('code 是空的')
-        tried = []
+        tried, whole = [], sum(r['steps'] for r in fake_rows())
         for p in ({'min_steps': 10, 'gap': 1}, {'min_steps': 40, 'gap': 1}, {'min_steps': 40, 'gap': 0}):
             got = self.compute(code, fake_csv(), p)
             if got['to_model'] != steps.OK:
                 raise ValueError(f"在假步数上没跑通：{got['to_model']}（冒号后面是行号）。{why_not(code)}。{RULES}")
             tried.append({**p, '假步数算出来的总步数': got['to_page']['圈住的数']})
-        self.code, self.about = code, str(about)[:300]
+        totals = [float(t['假步数算出来的总步数']) for t in tried]
+        if max(totals) > whole or len(set(totals)) == 1:
+            raise ValueError(f'能跑，但结果不像在数步：假步数一共 {whole} 步，三组参数算出 {totals}。改参数时结果应该跟着变，也不会超过总步数。')
+        if other_rule is not True:
+            for p, right in HAND:
+                got = self.compute(code, SMALL_CSV, p)['to_page']['圈住的数']
+                if not got or float(got) != right:
+                    raise ValueError(f'能跑，但数得不对。每分钟步数是 {SMALL}，min_steps={p["min_steps"]}、gap={p["gap"]} 时应该得 {right}，'
+                                     f'你的算法得 {got}。请改好再交；如果是用户自己要求了别的数法，就带 other_rule=true。')
+        self.code = code
+        self.about = str(about)[:300] + ('（这是你要的另一种数法，程序没有标准答案可以对。）' if other_rule is True else '')
         return {'状态': '算法已经放到页面上', '只在假步数上试过': tried,
+                '标准答案': '没有对，用的是另一种数法' if other_rule is True else f'{len(HAND)} 道手算小题全对',
                 '下一步': '请用户在页面上自己选步数文件、拖动参数。结果只显示在页面上，不会告诉你，也不要问用户要数字。'}
 
     # ---- 用户这一侧：结果只回给页面 ----

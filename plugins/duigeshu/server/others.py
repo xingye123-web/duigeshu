@@ -31,10 +31,24 @@ def in_quote(quote):
 
 def menu():
     return {'说明': '下面每篇都有论文原句。挑 5 到 8 篇差别大的，读出各自说的步数，再用 show_others 摆到页面上。'
-                  '只挑原句里直接写了“每天多少步”的。low 和 high 必须是原句里的数；只有一个数时两个填一样。',
+                  '只挑原句里直接写了“每天多少步”的。low 和 high 必须是原句里的数；只有一个数时两个填一样。'
+                  '原句里两个数说的是两种结果（例如死亡和心血管病）时，why 要写明各是哪一种。'
+                  'why 只说原句和表里写了的，不要把“超过多少步更好”写反，也不要自己加“最优”。',
             '为什么会不一样': '人群年龄、看的结果（死亡、心血管病、糖尿病）、戴在哪里、用什么设备和算法，都会让步数不同。',
             '论文': [{'id': k, '作者年份': f"{r['第一作者']} {r['年份']}", '设备': r['用什么设备计步'], '看什么结果': r['看什么结果'][:40],
                     '原句': r['原文引句']} for k, r in TABLE.items()]}
+
+
+SEP = r'\s*(?:-|–|—|−|to|and|至|到)\s*'
+# 说明里的方向要和原句一致：原句写“超过多少步更好”，就不能写成“低于多少步”。
+NEEDS = {'低于|少于|不到|以下': r'fewer|less than|below|under|lower than|younger|up to|until|小于|以下',
+         '最优|最佳|最好|最合适': r'optimal|optimum|nadir|maximum|best|最优|最佳'}
+
+
+def joined(quote, low, high):
+    """原句是不是把这两个数写成一段范围，例如 6000-8000、between 6000 and 10 000。不是的话，它们是两个单独的数。"""
+    flat = re.sub(r'(?<=\d)[ ,\u2009\u202f\u00a0](?=\d{3}(?!\d))', '', quote)
+    return low == high or bool(re.search(rf'(?<!\d){low}{SEP}{high}(?!\d)', flat, re.I))
 
 
 def arrange(rows):
@@ -45,20 +59,24 @@ def arrange(rows):
         r = TABLE.get(str(x.get('id', '')))
         if not r:
             raise ValueError(f'文献表里没有这个编号：{x.get("id")}')
-        have, ends = in_quote(r['原文引句']), []
+        have, ends, said = in_quote(r['原文引句']), [], []
         for k in ('low', 'high'):
             v = re.sub(r'[ ,]', '', str(x.get(k, '')))
             if v not in have:
                 raise ValueError(f'{r["第一作者"]} {r["年份"]} 的原句里没有 {x.get(k)}。原句：{r["原文引句"]}')
             ends.append(float(v))
+            said.append(v)
         why = str(x.get('why', ''))[:60]
         bad = invented(why, have | {r['年份']} | {n.v for n in numbers(r['人数'] + r['年龄'] + r['用什么设备计步'])})
         if bad or rude(why):
             raise ValueError('why 里有不该出现的内容：' + '、'.join(bad or rude(why)))
+        for word, needs in NEEDS.items():
+            if (m := re.search(word, why)) and not re.search(needs, r['原文引句'], re.I):
+                raise ValueError(f'why 里写了“{m.group()}”，原句没有这个意思，请照原句重写。原句：{r["原文引句"]}')
         if ends[0] > ends[1]:
             raise ValueError('low 不能大于 high')
         if not 500 <= ends[0] <= ends[1] <= 20000:
             raise ValueError('这个数不像每天的步数，请重读原句')
-        out.append({'谁': f"{r['第一作者']} {r['年份']}", 'low': ends[0], 'high': ends[1], '为什么': why,
+        out.append({'谁': f"{r['第一作者']} {r['年份']}", 'low': ends[0], 'high': ends[1], '是一段范围': joined(r['原文引句'], *said), '为什么': why,
                     '题目': r['标题'], '原句': r['原文引句'], '链接': 'https://doi.org/' + r['doi']})
     return sorted(out, key=lambda r: (r['low'] + r['high'], r['谁']))

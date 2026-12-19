@@ -13,10 +13,17 @@ from typing import NamedTuple
 THIN = '\u2009\u202f\u00a0'
 MINUS = '−–‐‑-'
 NUM = re.compile(r'(?:\d{1,3}(?:[,%s]\d{3})+(?!\d)|\d+)(?:\.\d+)?|\.\d+' % THIN)
-EXP = re.compile(r'\s*[×x✕*·]\s*10\s*[%s]?\s*\d+|[eE][+%s]?\d+' % (MINUS, MINUS))
+# “×10”后面的指数可能写成上标、^-3，也可能在读 PDF 时掉到别处去。只要看见“×10”就当它有指数。
+EXP = re.compile(r'\s*[×x✕*·]\s*10(?!\d|[.,]\d)(?:\s*\^?\s*[({]?\s*[+%s]?\s*\d+)?|[eE][+%s]?\d+' % (MINUS, MINUS))
+SUPER = re.compile('[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+')
 OPS = {'≤': '<=', '≥': '>=', '<': '<', '>': '>', '＜': '<', '＞': '>'}
 # 中文数词不拦：“四个问题”这类说法很常见，只拦阿拉伯数字。
-BANNED = ('造假', '学术不端', '打假', '伪造', '抄袭', '欺诈', '作假', '骗')
+BANNED = ('造假', '学术不端', '打假', '伪造', '抄袭', '欺诈', '作假', '骗', '编造', '捏造', '篡改', '不诚实', '故意')
+
+
+def plain(text):
+    """全角、连字写法统一；上标前面加 ^，免得 10⁻³ 变成 10-3、脚注 624² 变成 6242。"""
+    return unicodedata.normalize('NFKC', SUPER.sub(lambda m: '^' + m.group(), text))
 
 
 def canon(s):
@@ -55,7 +62,7 @@ class Num(NamedTuple):
 
 def numbers(text):
     """text 里的每个数，连同它前后的记号。"""
-    found, skip = [], 0
+    text, found, skip = plain(text), [], 0
     for m in NUM.finditer(text):
         if m.start() < skip:                      # 指数部分不单独算一个数
             continue
@@ -101,7 +108,7 @@ class Paper:
             # 引文正好停在负号后面或指数前面时，也补全。
             if a > 0 and page[a].isdigit() and page[a-1] in MINUS:
                 a -= 1
-            tail = EXP.match(unicodedata.normalize('NFKC', page[b:b+20]))
+            tail = EXP.match(plain(page[b:b+20]))
             return n, page[a:b] + (tail.group() if tail else '')
         return None
 
@@ -133,7 +140,7 @@ class Paper:
         return hits
 
     def all_numbers(self):
-        return {t.v for p in self.pages for t in numbers(unicodedata.normalize('NFKC', p))}
+        return {t.v for p in self.pages for t in numbers(p)}
 
 
 def verify(paper, quotes, values):
@@ -185,7 +192,8 @@ def other_pair(text, reported, used):
 
 def invented(note, allowed):
     """解读里出现、但论文和算式都没有的数。"""
-    return sorted({t.v for t in numbers(unicodedata.normalize('NFKC', note))} - set(allowed))
+    note = re.sub(r'[12Ⅰ-Ⅱ]\s*型|(?i:T[12]DM?|type\s*[12])\b', '', note)      # “2 型糖尿病”里的 2 是病名
+    return sorted({t.v for t in numbers(note)} - set(allowed))
 
 
 def rude(note):

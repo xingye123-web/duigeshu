@@ -36,6 +36,9 @@ class Desk:
         self.doc_id = 0
         self.paper = None        # 读出文字以后才有
         self.circles, self.cards, self.checks = [], [], []
+        self.past = []           # 换走的论文里还没存的记录
+        self.saved = 0           # 这一篇已经存过几条
+        self.ids = {'circle': 0, 'check': 0}    # 编号一直往下数，换论文也不重来，旧编号就贴不到新论文上
         self.status = ''
         self.seen = 0            # 已经交给模型的圈
         self.drawn = 0           # 最近一次圈数的时刻
@@ -60,11 +63,18 @@ class Desk:
 
     def put_doc(self, name, data, suffix):
         with self.lock:
+            if len(self.checks) > self.saved:
+                self.past.append((self.paper, self.checks, self.cards))
+            self.saved = 0
             self.doc, self.doc_id = (name, data, suffix), self.doc_id + 1
             self.paper = None
             self.circles, self.cards, self.checks, self.seen, self.status = [], [], [], 0, ''
             self.others = None
             self.touch()
+
+    def new_id(self, kind):
+        self.ids[kind] += 1
+        return self.ids[kind]
 
     def same_doc(self, doc_id):
         if not self.doc or doc_id != self.doc_id:
@@ -90,7 +100,7 @@ class Desk:
                 self.paper = Paper(self.paper.name, self.paper.sha256,
                                    self.paper.pages + [str(c['typed'])[:2000]], self.paper.real)
                 keep['context'] = str(c['typed'])[:2000]
-            circle = {'id': len(self.circles) + 1, 'page': int(c.get('page', 1)), 'box': box, 'path': path,
+            circle = {'id': self.new_id('circle'), 'page': int(c.get('page', 1)), 'box': box, 'path': path,
                       'typed': bool(c.get('typed')), **keep}
             self.circles.append(circle)
             self.status, self.drawn = 'wait', time.monotonic()
@@ -105,8 +115,8 @@ class Desk:
                 if left <= 0:
                     return None
                 self.lock.wait(left)
-            self.seen = len(self.circles)      # 一口气圈了几个时，给最新的那个
-            return self.circles[-1]
+            missed, self.seen = self.circles[self.seen:-1], len(self.circles)   # 一口气圈了几个时，先给最新的那个，别的也报上名字
+            return {**self.circles[-1], 'missed': [{'circle_id': c['id'], '圈里的字': c['inside']} for c in missed]}
 
     def compare(self, done=False):
         """用户直接问“别人怎么说”，没走 wait_circle：也算把圈取走了。"""
