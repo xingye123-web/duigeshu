@@ -8,18 +8,21 @@
 </head>
 <body>
 <header>
-  <strong>对个数</strong>
+  <strong class="mark" aria-label="对个数">对个<span>数<svg viewBox="0 0 100 100" aria-hidden="true"></svg></span></strong>
   <span id="name"></span>
   <span id="hint" role="status" aria-live="polite"></span>
-  <button id="other" type="button" hidden></button>
-  <button id="ask" type="button" aria-expanded="false" aria-controls="talk"></button>
-  <button id="swap" type="button" aria-expanded="false" aria-controls="lab"></button>
+  <nav>
+    <button id="other" type="button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M12 12v6" /> <path d="m15 15-3-3-3 3" /></svg><span></span></button>
+    <button id="ask" type="button" aria-expanded="false" aria-controls="talk"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /> <path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></svg><span></span></button>
+    <button id="swap" type="button" aria-expanded="false" aria-controls="lab"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0" /> <path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0" /> <path d="M16 17h4" /> <path d="M4 13h4" /></svg><span></span></button>
+  </nav>
 </header>
 <main id="drop">
   <section id="empty">
     <h1></h1>
     <p></p>
-    <label class="pick"><input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp"><span></span></label>
+    <label class="pick"><input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M12 12v6" /> <path d="m15 15-3-3-3 3" /></svg><span></span></label>
+    <p id="sample" aria-hidden="true"></p>
   </section>
   <div id="sheet" hidden>
     <div id="pages"></div>
@@ -28,13 +31,13 @@
   </div>
 </main>
 <section id="talk" class="panel" hidden aria-labelledby="talkTitle">
-  <div class="bar"><h2 id="talkTitle"></h2><button type="button" class="close" id="talkClose" aria-label="关闭">×</button></div>
+  <div class="bar"><h2 id="talkTitle"></h2><button type="button" class="close" id="talkClose" aria-label="关闭"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button></div>
   <p id="talkNote" class="dim"></p>
   <div id="axis" aria-hidden="true"></div>
   <ol id="rows"></ol>
 </section>
 <section id="lab" class="panel" hidden aria-labelledby="labTitle">
-  <div class="bar"><h2 id="labTitle"></h2><button type="button" class="close" id="labClose" aria-label="关闭">×</button></div>
+  <div class="bar"><h2 id="labTitle"></h2><button type="button" class="close" id="labClose" aria-label="关闭"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button></div>
   <p id="labPrivacy"></p>
   <p id="labNone"></p>
   <div id="labWork">
@@ -43,10 +46,20 @@
     <p id="labFormat" class="dim"></p>
     <label class="slide"><span></span><output></output><input id="min_steps" type="range" min="0" max="100" value="10"></label>
     <label class="slide"><span></span><output></output><input id="gap" type="range" min="0" max="15" value="1"></label>
+    <figure id="dayBox" hidden><canvas id="day" role="img"></canvas><figcaption class="dim"></figcaption></figure>
     <p id="labNow" role="status" aria-live="polite"></p>
     <div id="labRuns"></div>
     <details id="labCode"><summary></summary><pre></pre></details>
   </div>
+</section>
+<section id="what" class="panel" hidden aria-labelledby="whatTitle">
+  <div class="bar"><h2 id="whatTitle"></h2><button type="button" class="close" id="whatClose" aria-label="关闭"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button></div>
+  <p id="whatIntro"></p>
+  <canvas id="people" role="img"></canvas>
+  <label class="flip"><input id="blank" type="checkbox" role="switch"><i aria-hidden="true"></i><span></span></label>
+  <p id="whatNow" role="status" aria-live="polite"><strong></strong><b></b><span></span></p>
+  <p id="whatCaution"></p>
+  <p id="whatSource" class="dim"></p>
 </section>
 <form id="typed" hidden>
   <label for="words"></label>

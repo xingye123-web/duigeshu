@@ -21,6 +21,173 @@ Q1 = 'Of 22,309 participants with T2D, we excluded those with insufficient wear 
 Q2 = 'Of the 502,401 participants, 118,381 (23.6%) had T2D.'
 
 
+class EvidenceChecks(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(SERVER.parent))
+        import mcp_server as m
+        cls.m = m
+
+    def circle(self, inside, text):
+        desk = self.m.DESK
+        desk.put_doc('论文.pdf', b'x', '.pdf')
+        desk.set_text(desk.doc_id, [text])
+        return desk.add_circle(dict(doc=desk.doc_id, inside=inside))['id']
+
+    def test_blind_totals(self):
+        from 复算盲测 import totals
+        self.assertEqual(totals('predictions.json'), (6, 2, 0, 7, 1, 0))
+        self.assertEqual(totals('不用插件的作答.json'), (4, 1, 3, 7, 1, 0))
+
+    def test_raw_fingerprints(self):
+        import hashlib
+        import io
+        from contextlib import redirect_stdout
+        from 复算盲测 import fingerprints
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+            folder = Path(tmp)
+            lines = []
+            for name in ('questions.json', 'answers_SEALED.json'):
+                data = b'[]\n'
+                (folder / name).write_bytes(data)
+                lines.append(f'{hashlib.sha256(data).hexdigest()}  {name}')
+            (folder / 'SHA256.txt').write_text('\n'.join(lines), encoding='utf8')
+            self.assertTrue(fingerprints(folder))
+            (folder / 'questions.json').write_bytes(b'[]\r\n')
+            self.assertFalse(fingerprints(folder))
+
+    def test_neutral_who_and_note(self):
+        a = dict(circle_id=self.circle('23.6%', Q2), kind='percentage', quotes=[Q2],
+                 part='118381', total='502401', reported='23.6%')
+        k = self.m.check_number(**a, who='患病人数')['check_id']
+        for word in ('撒谎', '说谎', '谎言', '作弊', '诚信', '造假'):
+            with self.assertRaisesRegex(ValueError, '客观'):
+                self.m.check_number(**a, who=word)
+            with self.assertRaisesRegex(ValueError, '客观'):
+                self.m.show_card(k, word)
+        r = self.m.check_number(**{**a, 'part': '99999'}, who='有 99999 人')
+        self.assertEqual((r['结果'], r['每个数指谁']), ('无法核验', ''))
+        self.m.show_card(r['check_id'])
+        self.assertEqual(self.m.DESK.cards[-1]['每个数指谁'], '')
+        with self.assertRaisesRegex(ValueError, '可能'):
+            self.m.check_number(**{**a, 'part': '99999'}, who='原因是抄错了')
+
+    def profile(self, text, quotes=None, total='502401'):
+        return dict(circle_id=self.circle('118,381', text), kind='profile', quotes=quotes or [text],
+                    metric='prevalence', part='118381', total=total, reference_id='ukb_prevalence_baseline_t2d', who='患病人数')
+
+    def test_profile_baseline(self):
+        text = ('As shown in Supplementary Fig. 1, of the 502,401 UK biobank participants, '
+                '118,381 had T2D at baseline, of whom 22,309 had accelerometry data.')
+        for quotes in (None, ['502,401 UK biobank participants', '118,381 had T2D']):
+            a = self.profile(text, quotes)
+            first = self.m.check_number(**a)
+            self.assertEqual((first['结果'], first['要求重读']), ('无法核验', True))
+            self.assertEqual(self.m.check_number(**a, reread=True)['结果'], '不一致')
+        for time_word in ('at recruitment', 'at enrolment', 'at baseline'):
+            q = f'UKB included 400,000 people. 118,381 had type 2 diabetes {time_word}, and 500 developed T2D during follow-up.'
+            self.assertTrue(self.m.check_number(**self.profile(q, total='400000'))['要求重读'])
+
+    def test_profile_scope(self):
+        for end, why in [('had hypertension at baseline.', 'T2D'), ('had T2D. Baseline data were recorded.', '基线'),
+                         ('developed T2D after baseline.', '随访'), ('had incident T2D at baseline.', '随访'),
+                         ('had new-onset T2D at baseline.', '随访'), ('had T2D during follow-up.', '随访')]:
+            q = 'Of 502,401 UKB participants, 118,381 ' + end
+            r = self.m.check_number(**self.profile(q), reread=True)
+            self.assertEqual((r['结果'], r['要求重读']), ('无法核验', False), r)
+            self.assertIn(why, str(r['可能的正当原因']))
+        a = self.profile('Of 399,999 UKB participants, 118,381 had T2D at baseline.', total='399999')
+        self.assertIn('分母像是一部分人，不是全库', self.m.check_number(**a)['可能的正当原因'])
+        q = 'Of 502,401 UKB participants, 118,381 had T2D.'
+        a = self.profile(q + ' At baseline 118,381 provided samples.', [q])
+        self.assertFalse(self.m.check_number(**a)['要求重读'])
+        q = 'In UKB, 62 of 100 were men.'
+        r = self.m.check_number(circle_id=self.circle('62', q), kind='profile', quotes=[q], part='62', total='100',
+                                metric='male', reference_id='ukb_male_in_t2d_baseline', who='男性人数')
+        self.assertEqual(r['结果'], '吻合')
+
+    def test_reread_operands(self):
+        q = 'Of 4,604 people, 4,003 (61.0%) finished. Another 4001 of 4605 (62.0%) finished.'
+        a = dict(circle_id=self.circle('61.0%', q), kind='percentage', quotes=[q], part='4003',
+                 total='4604', reported='61.0%', who='走完的人', reread=True)
+        self.assertTrue(self.m.check_number(**a)['要求重读'])
+        for change in (dict(part='4001'), dict(total='4605'), dict(reported='62.0%')):
+            self.assertTrue(self.m.check_number(**{**a, **change})['要求重读'])
+        a.update(part='4,003', total='4,604', who='完成人数', quotes=[q, 'Another 4001'])
+        self.assertEqual(self.m.check_number(**a)['结果'], '不一致')
+        q = 'Of 100, 10 or 12 left, leaving 85.'
+        a = dict(circle_id=self.circle('85', q), kind='reconcile', quotes=[q], total='100',
+                 reported='85', who='剩下的人', reread=True)
+        for excluded, again in [(['10'], True), (['12'], True), (['12'], False)]:
+            self.assertEqual(self.m.check_number(**a, excluded=excluded)['要求重读'], again)
+
+    def test_reread_stat_and_circle(self):
+        q = 't(708) = 2.14, p = .08. Another t(700) = 2.15, p = .08.'
+        a = dict(circle_id=self.circle('.08', q), kind='pvalue', quotes=[q], test='t', df=['708'],
+                 stat='2.14', reported='p=.08', who='双侧检验', reread=True)
+        for change in ({}, dict(stat='2.15'), dict(df=['700'])):
+            self.assertTrue(self.m.check_number(**{**a, **change})['要求重读'])
+        self.assertEqual(self.m.check_number(**{**a, 'reported': '0.08'})['结果'], '不一致')
+        desk = self.m.DESK
+        a['circle_id'] = desk.add_circle(dict(doc=desk.doc_id, inside='.08'))['id']
+        self.assertTrue(self.m.check_number(**a)['要求重读'])
+
+    def test_reread_reference(self):
+        from unittest.mock import patch
+        a = self.profile('Of 502,401 UKB participants, 118,381 had T2D at baseline.')
+        self.assertTrue(self.m.check_number(**a)['要求重读'])
+        refs = self.m.references()
+        with patch.dict(refs, other={**refs[a['reference_id']], 'id': 'other'}):
+            a.update(reference_id='other', reread=True)
+            self.assertTrue(self.m.check_number(**a)['要求重读'])
+            self.assertEqual(self.m.check_number(**a)['结果'], '不一致')
+
+    def test_percentage_must_be_reported(self):
+        q = '25 of 50 (50%), and 25 of 100 (25%).'
+        a = dict(circle_id=self.circle('25％', q), kind='percentage', quotes=[q], part='25', who='人数')
+        with self.assertRaisesRegex(ValueError, '用户圈的是.*25.*这次核对的是.*50'):
+            self.m.check_number(**a, total='50', reported='50%')
+        self.assertEqual(self.m.check_number(**a, total='100', reported='25')['结果'], '吻合')
+        self.assertTrue(self.m.check_number(**a, total='50', reported='50%')['顺着查到的'])
+
+    def test_table_groups(self):
+        head = 'S1 (N = 39), S2 (N = 53), S3 (N = 56).'
+        data = 'No: S1 24 (57.1%), S2 39 (78.0%), S3 44 (78.6%); Yes: S1 18 (42.9%), S2 11 (22.0%), S3 12 (21.4%).'
+        a = dict(circle_id=self.circle('42.9%', head + ' ' + data), kind='percentage', quotes=[head, data],
+                 part='18', reported='42.9%', who='有症状的人', reread=True)
+        mixed = self.m.check_number(**a, total='56')
+        self.assertEqual((mixed['结果'], mixed['要求重读']), ('无法核验', False))
+        self.assertIn('分子和分母像是两组人的', mixed['可能的正当原因'])
+        self.assertTrue(self.m.check_number(**a, total='39')['要求重读'])
+        r = self.m.check_number(**a, total='39')
+        self.assertEqual(r['结果'], '不一致')
+        self.assertIn('S1 两类人数加起来 24 + 18 = 42，比表头的 39 多', str(r['可能的正当原因']))
+        from evidence import group_counts
+        for text in (head + ' Yes: 18 (42.9%)', head + ' S1 18 (42.9%), S2 18 (34%)'):
+            self.assertEqual(group_counts(text, '18', '53'), (False, ''))
+
+    def test_endpoint_pairs(self):
+        from evidence import other_pair
+        for text, pct, want in [('0 of 40', '0%', (0, 40, True)), ('40/40', '100.0%', (40, 40, True)),
+                                ('40 of 40', '100%', (40, 40, True)), ('0/42', '0%', (0, 42, False)),
+                                ('0 of 0', '0%', None), ('0 and 40', '0%', None), ('40 people', '100%', None),
+                                ('S1 of 1', '100%', None), ('0 of 40%', '0%', None), ('40 and 40', '100%', None),
+                                ('0 of 1,000%', '0%', None), ('0 of 40 × 10', '0%', None)]:
+            self.assertEqual(other_pair(text, pct, (5, 40)), want, text)
+        self.assertIsNone(other_pair('40/40', '100%', (40, 40)))
+
+    def test_separate_ranges(self):
+        import others
+        older = dict(id='35247352', low='6000', high='8000', why='60 岁及以上')
+        younger = dict(id='35247352', low='8000', high='10000', why='60 岁以下')
+        rows = others.arrange([younger, older])
+        self.assertEqual([(r['为什么'], r['是一段范围']) for r in rows], [('60 岁及以上', True), ('60 岁以下', True)])
+        banach = dict(id='37555441', low='2337', high='3867', why='分别看心血管死亡和全部死亡')
+        with self.assertRaisesRegex(ValueError, '这篇分了两组人，请拆成两行，各写一段'):
+            others.arrange([banach, {**older, 'high': '10000'}])
+        self.assertFalse(others.arrange([banach, older])[0]['是一段范围'])
+
+
 class Plugin(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -234,14 +401,17 @@ class Plugin(unittest.TestCase):
         self.assertEqual(r['结果'], '无法核验', r)               # 第一次只让它回去读
         self.assertIn('2006–2010', r['请重读这段原文'])
         self.assertIn('参照上限的 4.7 倍', str(r['可能的正当原因']))
+        self.assertNotIn('可以试', r)
         r = self.prevalence('118,381', reread=True)
         self.assertEqual(r['结果'], '不一致', r)
+        self.assertIn('可以试', r)                              # 页面上会多一个按钮，试一种可能的原因
 
     def test_near_reference_is_not_an_error(self):
         # 作者更正后的 32,709 人是 6.5%，高于参照的 5.04%，但诊断定义不同就会差这么多，不能报警
         r = self.prevalence('32,709', reread=True)
         self.assertEqual(r['结果'], '无法核验', r)
         self.assertIn('不到两倍', str(r['可能的正当原因']))
+        self.assertNotIn('可以试', r)
 
     def test_model_cannot_invent(self):
         r = self.call('check_number', kind='percentage', quotes=[Q2], part='118381', total='502401', reported='23.6%')
@@ -325,6 +495,30 @@ class Plugin(unittest.TestCase):
         self.assertEqual(r['结果'], '无法核验', r)
         self.assertIn('没有写明数据来自 UK Biobank', str(r['可能的正当原因']))
 
+    def test_wrong_denominator_or_coincidence(self):
+        sys.path.insert(0, str(SERVER.parent))
+        from evidence import other_pair
+        for text, pct, used, want in [
+                ('S3 and case BLIND-07: 18 of 39 (42.9%)', '42.9', (18, 39), None),                        # 组名、题号不是人数
+                ('Table 3 shows set 7: 18 of 39', '42.9', (18, 39), None),
+                ('第 3 组，表 7：39 人里有 18 人', '42.9', (18, 39), None),
+                ('S1 (N = 39), S3 (N = 56), 24 vs 18', '42.9', (18, 39), (24, 56, False)),                 # 两个数都不沾边：碰巧
+                ('48 of 120 enrolled; of 96 analysed, 48 (50.0%)', '50.0', (48, 120), (48, 96, True)),     # 分母挑错
+                ('Of 120 people, 48 screened and 60 (50.0%) treated', '50.0', (48, 120), (60, 120, True)),  # 分子挑错
+                ('3 of 7 mice (42.9%) and 12 rats', '42.9', (3, 12), (3, 7, True)),                        # 真的小样本照样拦
+                ('n=3 of N=7, 3 of 9', '42.9', (3, 9), (3, 7, True))]:
+            with self.subTest(text):
+                self.assertEqual(other_pair(text, pct, used), want)
+        # 盲测二第 07 题：碰巧的那一对不再永远卡住，但仍要先重读
+        q = 'Control (N = 100), S1 (N = 39), S2 (N = 53), S3 (N = 56). Yes: Control 5 (5.00%), S1 18 (42.9%), S3 24 (21.4%).'
+        a = dict(circle_id=self.circle('42.9', q), kind='percentage', quotes=[q], total='39', part='18', reported='42.9', who='S1 组 39 人里有 18 人')
+        first = self.call('check_number', **a)
+        self.assertEqual((first['结果'], bool(first['请重读这段原文'])), ('无法核验', True))
+        self.assertIn('24 ÷ 56', str(first['可能的正当原因']))
+        second = self.call('check_number', **a, reread=True, straight=True)
+        self.assertEqual(second['结果'], '不一致')
+        self.assertIn('24 ÷ 56', str(second['可能的正当原因']))
+
     def test_reread_cannot_be_skipped(self):
         text = 'In group B, 4003 of 4604 people (61.0%) finished.'
         a = dict(circle_id=self.circle('61.0%', text), kind='percentage', quotes=[text], part='4003', total='4604', reported='61.0%', who='走完的人')
@@ -369,6 +563,12 @@ class Plugin(unittest.TestCase):
         first = self.circle('22,309')
         self.circle('238')
         self.assertIn(first, [c['circle_id'] for c in self.call('wait_circle', seconds=1)['用户刚才还圈了']])
+
+    def test_try_one_reason(self):
+        d = json.load(urllib.request.urlopen(self.url + 'hba1c.json', timeout=5))
+        have, hit = sum(n for _, n in d['bins']), sum(n for v, n in d['bins'] if v >= d['line'])
+        self.assertEqual((have, hit, d['missing']), (5301, 606, 563))
+        self.assertEqual((round(100 * hit / have, 1), round(100 * (hit + d['missing']) / (have + d['missing']), 1)), (11.4, 19.9))
 
     def test_search(self):
         self.assertEqual(self.call('search_paper', words='calibration')['结果'][0]['页'], 1)

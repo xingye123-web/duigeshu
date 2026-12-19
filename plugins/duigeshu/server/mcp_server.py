@@ -15,12 +15,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE / 'engine')]
-from check import check                                   # noqa: E402  查数模块，作者 Zile Codex
+from check import check, dec                               # noqa: E402  查数模块，作者 Zile Codex
 from desk import Desk                                     # noqa: E402
 import others                                             # noqa: E402
-from evidence import canon, fake_quotes, invented, numbers, other_pair, rude, verify   # noqa: E402
+from evidence import canon, fake_quotes, group_counts, invented, numbers, other_pair, prevalence_issue, rude, verify   # noqa: E402
 
-VERSION = '0.6.2'
+VERSION = '0.6.6'
 DESK = Desk()
 KINDS = ['reconcile', 'percentage', 'pvalue', 'grim', 'errorbar', 'profile', 'onesample', 'change']
 NOT_FROM_PAPER = {'kind', 'quotes', 'circle_id', 'reference_id', 'test', 'tail', 'disjoint', 'weighted',
@@ -110,6 +110,25 @@ def flat(v):
     return [x for i in v for x in flat(i)] if isinstance(v, list) else [v]
 
 
+def reread_key(a):
+    key = {k: v if k in NOT_FROM_PAPER else tuple(canon(x) for x in flat(v))
+           for k, v in a.items() if k not in ('quotes', 'who', 'reread', 'metric')}
+    if a['kind'] == 'percentage' and 'reported' in key:
+        key['reported'] = key['reported'][0].rstrip('%％ ')
+    if a['kind'] == 'pvalue' and 'reported' in key:
+        p = key['reported'][0].lower().removeprefix('p').strip().replace('≤', '<=').replace('≥', '>=')
+        op = re.match(r'[<>]=?|=?', p).group()
+        key['reported'] = (op or '=', canon(p[len(op):]))
+    return key
+
+
+def neutral(text, result):
+    if bad := rude(text):
+        raise ValueError('请换个客观的说法，不要写：' + '、'.join(bad))
+    if result != '吻合' and (sure := re.search('这是因为|就是因为|原因是|原因在于|是由于', text)):
+        raise ValueError(f'程序只知道数对不上，不知道原因。“{sure.group()}”请改成“可能”，或者删掉这句。')
+
+
 def check_number(**a):
     if a.get('kind') not in KINDS:
         raise ValueError('kind 只能是 ' + '、'.join(KINDS))
@@ -128,12 +147,24 @@ def check_number(**a):
             claim[k] = canon(str(claim[k]).replace('％', '%'))
     wanted = [x for k, v in a.items() if k not in NOT_FROM_PAPER for x in flat(v)]
     # 结论要绑在用户圈的数上。先查圈里的数，查过以后才能顺着往上查别的数。
-    mine = {t.v for x in wanted for t in numbers(str(x))} & {t.v for t in numbers(circle['inside'])}
-    if not mine and not any(r['circle_id'] == circle['id'] and not r['顺着查到的'] for r in DESK.checks):
+    inside = numbers(re.sub(r'\s+(?=[%％])', '', circle['inside']))
+    mine = {t.v for x in wanted for t in numbers(str(x))} & {t.v for t in inside}
+    checked = any(r['circle_id'] == circle['id'] and not r['顺着查到的'] for r in DESK.checks)
+    if a['kind'] == 'percentage' and any(t.pct for t in inside):
+        reported = claim.get('reported', '')
+        try:
+            pct = dec(reported.removesuffix('%'))
+            mine = any(t.pct and dec(t.v) == pct for t in inside)
+        except ValueError:
+            mine = False
+        if not mine and not checked:
+            raise ValueError(f'用户圈的是“{circle["inside"]}”，这次核对的是“{reported}”。请先核对圈里的百分比。')
+    if not mine and not checked:
         raise ValueError(f'用户圈的是“{circle["inside"]}”，这次算的数里没有它。请先核对圈里的数。')
     places, flags, missing = verify(paper, quotes, wanted)
     ref = references().get(str(a.get('reference_id', ''))) if a['kind'] == 'profile' else None
-    talk = invented(str(a.get('who', '')), seen_numbers(circle, places, wanted, ref))
+    who = str(a.get('who', ''))
+    talk = invented(who, seen_numbers(circle, places, wanted, ref))
     if talk:
         raise ValueError('who 里有引文里没有的数：' + '、'.join(talk) + '。请删掉，或者把写着它的那句原文也放进 quotes。')
     short = lambda t: t if len(t) <= 400 else t[:400] + '…（后面省略，全文在存下来的数据文件里）'
@@ -141,7 +172,8 @@ def check_number(**a):
     if flags:
         claim['read_flags'] = flags
     claim['verified'] = bool(places) and not flags and not missing      # 只有程序能打这个勾
-    named = bool(ref) and names_database(ref, [t for _, t in places])
+    texts = [t for _, t in places]
+    named = bool(ref) and names_database(ref, texts)
     if named:
         claim['reference'] = ref
         claim['comparable'] = ref.get('comparable') is True
@@ -152,7 +184,7 @@ def check_number(**a):
         out['结果'] = '无法核验'
         out['可能的正当原因'].insert(0, '算得通，但这些数不在引文里：' + '、'.join(missing))
         out['建议'] = '补充证据或确认口径后再核验。'
-    beyond = ''
+    beyond, high = '', False
     if ref and not named:
         out['结果'] = '无法核验'
         out['可能的正当原因'] = [f'引文里没有写明数据来自 {ref["database"]}，不能拿它的参照值来比']
@@ -160,6 +192,11 @@ def check_number(**a):
         ref = None
     elif a['kind'] == 'profile' and not ref:
         out['可能的正当原因'] = ['还没有同一个数据库、同一口径的参照值']
+    elif ref and ref['metric'] == 'prevalence' and out['结果'] != '无法核验' and (
+            issue := prevalence_issue(paper, texts, claim['part'], claim['total'])):
+        out['结果'] = '无法核验'
+        out['可能的正当原因'] = [issue]
+        out['建议'] = '请确认分子是入组时已有 2 型糖尿病的人数，分母是全队列人数。'
     elif ref and out['结果'] == '不一致':
         ratio = 100 * float(claim['part']) / float(claim['total'])
         if far_from(ratio, ref):
@@ -176,18 +213,28 @@ def check_number(**a):
             out['结果'] = '无法核验'
             out['可能的正当原因'] = ['和参照值相差不到两倍，诊断定义或数据来源不同就可能差这么多']
             out['建议'] = '先核对两边的诊断定义、人群和时间。'
+    if a['kind'] == 'percentage' and claim['verified'] and 'part' in claim and 'total' in claim:
+        mixed, reason = group_counts('\n'.join(texts), claim['part'], claim['total'])
+        if reason:
+            out['可能的正当原因'].insert(0, reason)
+        if mixed:
+            out['结果'] = '无法核验'
+            out['建议'] = '请对照表头，确认分子和分母来自同一组。'
     # 报“不一致”之前的两道关：先找是不是挑错了数，再要求回去重读一遍原文。
     again = ''
     if out['结果'] == '不一致':
+        key = reread_key(a)
         near = '\n'.join(paper.around(q) for q in quotes)
         close = '\n'.join(paper.around(q, 200) for q in quotes)
         pair = a['kind'] == 'percentage' and other_pair(close, a['reported'], (int(claim['part']), int(claim['total'])))
-        if pair:
+        if pair and not pair[2]:
+            out['可能的正当原因'].insert(0, f'附近原文里的 {pair[0]} ÷ {pair[1]} 也能得到这个比例，可能只是碰巧，也可能是我挑错了人数')
+        if pair and pair[2]:
             out['结果'] = '无法核验'
             out['可能的正当原因'].insert(0, f'附近原文里的 {pair[0]} ÷ {pair[1]} 正好得到这个比例，可能是我挑错了分子或分母')
             out['建议'] = '先确认这个比例说的是哪一群人。'
-        elif a.get('reread') is not True or not str(a.get('who', '')).strip() \
-                or not any(r['circle_id'] == circle['id'] and r['算法'] == a['kind'] and r['要求重读'] for r in DESK.checks):
+        elif a.get('reread') is not True or not who.strip() \
+                or not any(r['要求重读'] and REREADS.get(r['check_id']) == key for r in DESK.checks):
             out['结果'] = '无法核验'
             out['可能的正当原因'].insert(0, '初算没对上，还没有重读原文')
             out['建议'] = '重读原文，确认每个数指的是谁，再算一次。'
@@ -196,10 +243,15 @@ def check_number(**a):
                 again += (f"\n参照值说的是：{ref['population']}；时间：{ref['time_window']}；定义：{ref['definition']}。"
                           + (beyond + '。' if beyond else '') + '请确认论文说的是同一种人、同一段时间，分母是不是全库。'
                           + ('都确认了就带 reread=true 再算一次。' if beyond else '不是同一口径就不要再算，按无法核验贴卡。'))
+    neutral(who, out['结果'])
     with DESK.lock:
         rec = {'check_id': f'K{DESK.new_id("check")}', '时间': time.strftime('%Y-%m-%d %H:%M:%S'),
-               'circle_id': circle['id'], '顺着查到的': not mine, '算法': a['kind'], '数都在原文里': claim['verified'], '每个数指谁': str(a.get('who', ''))[:300], '要求重读': bool(again),
+               'circle_id': circle['id'], '顺着查到的': not mine, '算法': a['kind'], '数都在原文里': claim['verified'], '每个数指谁': '' if missing else who[:300], '要求重读': bool(again),
                '引文全文': [{'页': n, '原文': ' '.join(t.split())} for n, t in places], **out}
+        if high and out['结果'] == '不一致' and 't2d' in ref['id']:      # 患病比例偏高：页面上可以试一种可能的原因
+            rec['可以试'] = '没化验的人被当成达标'
+        if again:
+            REREADS[rec['check_id']] = key
         ALLOWED[rec['check_id']] = allowed_numbers(rec, seen_numbers(circle, places, (), ref))
         DESK.checks.append(rec)
         DESK.status = 'work'
@@ -214,6 +266,7 @@ def check_number(**a):
 
 
 ALLOWED = {}            # 每条核对记录的解读里可以出现哪些数
+REREADS = {}            # 引文和说明可以补，换了数要重新读
 
 
 def allowed_numbers(rec, pool):
@@ -236,10 +289,7 @@ def show_card(check_id, note=''):
     fake = fake_quotes(DESK.paper, note)
     if fake:
         raise ValueError('这句引文在论文里找不到：' + '；'.join(fake))
-    if rude(note):
-        raise ValueError('请换个客观的说法，不要写：' + '、'.join(rude(note)))
-    if rec['结果'] != '吻合' and (sure := re.search('这是因为|就是因为|原因是|原因在于|是由于', note)):
-        raise ValueError(f'程序只知道数对不上，不知道原因。“{sure.group()}”请改成“可能”，或者删掉这句。')
+    neutral(note, rec['结果'])
     with DESK.lock:
         DESK.cards = [c for c in DESK.cards if c['check_id'] != check_id] + [{**rec, '解读': note[:400]}]
         DESK.status = ''
@@ -353,7 +403,7 @@ TOOLS = [
     spec('show_card', show_card, '把一条核对结果贴到圈旁边。note 用一两句大白话解释；里面不能出现程序没算过、论文里也没有的数。',
          {'check_id': S, 'note': S}, ['check_id']),
     spec('other_papers', other_papers, '用户想知道“别人怎么说”“别人为什么不一样”，或者圈的是每天多少步这类目标值时用。返回 25 篇步数论文的原句。', {}, ro=True),
-    spec('show_others', show_others, '把几篇论文说的每天步数摆到页面的同一条横轴上。每个数必须是那篇论文原句里的。',
+    spec('show_others', show_others, '把几篇论文说的每天步数摆到页面的同一条横轴上。每个数必须是那篇论文原句里的。一篇分两组给出不同范围时，同一个 id 写两行，why 分别写明人群。',
          {'rows': {'type': 'array', 'items': {'type': 'object', 'properties': {
              'id': S, 'low': S, 'high': S, 'why': {**S, 'description': '这篇和别人不一样在哪里，20 字左右，例如：只看老年女性'}},
              'required': ['id', 'low', 'high', 'why']}}}, ['rows']),

@@ -91,7 +91,8 @@ def _index_predictions(raw_preds: Any) -> dict[str, dict[str, Any]]:
         if "results" in raw_preds and isinstance(raw_preds["results"], list):
             raw_preds = raw_preds["results"]
         else:
-            return {str(k): v for k, v in raw_preds.items() if isinstance(v, dict)}
+            return {str(k): {"结果": v} if isinstance(v, str) else v
+                    for k, v in raw_preds.items() if isinstance(v, (dict, str))}
 
     if not isinstance(raw_preds, list):
         raise ValueError("Predictions JSON must be a list of objects or a dict keyed by case_id.")

@@ -77,6 +77,19 @@ class TestScore(unittest.TestCase):
         self.assertEqual(s["valid_schema_count"], 1)
         self.assertEqual(s["unverifiable_count"], 4)
 
+    def test_string_results_count_without_six_fields(self) -> None:
+        report = score_predictions(self.cases, {
+            "C1": "不一致", "C2": "吻合", "C3": "无法核验", "N1": "不一致", "N2": self._pred("N2", "吻合"),
+        })
+        s = report["summary"]
+        self.assertEqual(s["missing_predictions"], 0)
+        self.assertEqual(s["valid_schema_count"], 1)
+        self.assertEqual(s["detected_count"], 1)
+        self.assertEqual(s["missed_as_consistent"], 1)
+        self.assertEqual(s["unverifiable_on_error"], 1)
+        self.assertEqual(s["false_positive_count"], 1)
+        self.assertIn("missing field: 出处", report["cases"][0]["schema_errors"])
+
     def test_compare_runs(self) -> None:
         baseline = [
             self._pred("C1", "吻合"),

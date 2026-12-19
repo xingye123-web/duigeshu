@@ -18,7 +18,8 @@ EXP = re.compile(r'\s*[×x✕*·]\s*10(?!\d|[.,]\d)(?:\s*\^?\s*[({]?\s*[+%s]?\s*
 SUPER = re.compile('[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+')
 OPS = {'≤': '<=', '≥': '>=', '<': '<', '>': '>', '＜': '<', '＞': '>'}
 # 中文数词不拦：“四个问题”这类说法很常见，只拦阿拉伯数字。
-BANNED = ('造假', '学术不端', '打假', '伪造', '抄袭', '欺诈', '作假', '骗', '编造', '捏造', '篡改', '不诚实', '故意')
+BANNED = ('造假', '学术不端', '打假', '伪造', '抄袭', '欺诈', '作假', '骗', '编造', '捏造', '篡改', '不诚实', '故意',
+          '撒谎', '说谎', '谎', '作弊', '诚信')
 
 
 def plain(text):
@@ -176,18 +177,105 @@ def verify(paper, quotes, values):
     return places, flags, missing
 
 
+# 组名、题号、表号里的数不是人数：S3、BLIND-07、Table 2、第 4 组。单独的 n39、N=39 还是人数。
+LABEL = re.compile(r'(?:[A-Za-z]{2,}|(?<![A-Za-z])[A-MO-Za-mo-z])[%s]?$|(?i:\b(?:tables?|figs?\.?|figures?|case|set|model|stage|grade|phase|type|step|ref\.?|section|chapter|question)\s*)$|[表图第]\s*$' % MINUS)
+
+
 def other_pair(text, reported, used):
-    """报警前先怀疑自己挑错了分子分母：附近原文里有没有别的两个人数，正好得到这个比例。"""
+    """报警前先怀疑自己挑错了分子分母：附近原文里有没有别的两个人数，正好得到这个比例。
+
+    返回 (分子, 分母, 像不像挑错)。和这次用的数共用一个分子或分母，才像是挑错；两个都不沾边，多半是碰巧。
+    """
     try:
         y = Decimal(canon(str(reported).rstrip('%％ ')))
     except InvalidOperation:
         return None
-    ints = list(dict.fromkeys(int(t.v) for t in numbers(text) if t.v.isdigit() and not (t.neg or t.exp or t.pct) and int(t.v)))
-    for b in ints:
-        for a in ints:
-            if a < b and (a, b) != used and (Decimal(a) * 100 / b).quantize(Decimal(1).scaleb(y.as_tuple().exponent), ROUND_HALF_UP) == y:
-                return a, b
-    return None
+    text = plain(text)
+    text = NUM.sub(lambda m: '#' if LABEL.search(text[:m.start()][-20:]) else m.group(), text)
+    if y in (0, 100):
+        # 零和满额太容易碰巧，只看原文连在一起写的两个人数。
+        text = NUM.sub(lambda m: canon(m.group()), text)
+        pairs = []
+        for m in re.finditer(r'(?<![\w.−–-])(\d+)(?:\s*/\s*|\s+of\s+)(\d+)(?!\w|\.\d|\s*%)', text, re.I):
+            a, b = map(int, m.groups())
+            if b and a * 100 == y * b and (a, b) != used and not EXP.match(text, m.end()):
+                pairs.append((a, b, a == used[0] or b == used[1]))
+    else:
+        ints = list(dict.fromkeys(int(t.v) for t in numbers(text) if t.v.isdigit() and not (t.neg or t.exp or t.pct) and int(t.v)))
+        pairs = [(a, b, a == used[0] or b == used[1]) for b in ints for a in ints if a < b and (a, b) != used
+                 and (Decimal(a) * 100 / b).quantize(Decimal(1).scaleb(y.as_tuple().exponent), ROUND_HALF_UP) == y]
+    return next((p for p in pairs if p[2]), pairs[0] if pairs else None)
+
+
+BASELINE = re.compile(r'\b(?:baseline|at\s+(?:recruitment|enrollment|enrolment))\b', re.I)
+INCIDENT = re.compile(r'\b(?:developed|incident|new[-‐‑–\s]+onset|during\s+follow[-‐‑–\s]*up)\b', re.I)
+STOP = re.compile(r'(?<!\bFig)\.(?!\d)|[。!?;；]', re.I)
+
+
+def part_sentences(paper, text, part):
+    # 半句只补到句界，免得把邻句里同一个数的时间借过来。
+    before, hit, after = paper.around(text, 200).partition(text)
+    sentences = STOP.split(text)
+    for i, sentence in enumerate(sentences):
+        if not any(t.v == part for t in numbers(sentence)):
+            continue
+        if hit and i == 0:
+            sentence = STOP.split(before)[-1] + sentence
+        if hit and i == len(sentences) - 1:
+            sentence += STOP.split(after)[0]
+        yield NUM.sub(lambda m: canon(m.group()), sentence)
+
+
+def prevalence_issue(paper, texts, part, total):
+    if Decimal(total) < 400000:
+        return '分母像是一部分人，不是全库'
+    if not re.search(r'\b(?:T2DM?|type[\s-]*2\s+diabetes)\b', ' '.join(texts), re.I):
+        return '引文里没写明是 2 型糖尿病（T2D）'
+    baseline = False
+    for text in texts:
+        for sentence in part_sentences(paper, text, part):
+            # 同一句也可能先说基线人数，再说另一批人的新发病例。
+            clauses = re.split(r'\b(?:and|but|while|whereas|of whom)\b|,\s*(?=\d+\s+(?:developed|incident))', sentence, flags=re.I)
+            if any(INCIDENT.search(c) and any(t.v == part for t in numbers(c)) for c in clauses):
+                return '这群人像是随访中新增的病例，不能和基线患病人数直接比'
+            baseline |= bool(BASELINE.search(sentence))
+    if not baseline:
+        return '分子所在的原句没写明是基线（baseline）或入组时的人数'
+    return ''
+
+
+def group_counts(text, part, total):
+    """只认表头和数据行都带组名的表，返回（是否跨组，同组人数提示）。"""
+    text = plain(text)
+    header = r'\b([A-Za-z]\w*)\s*\(\s*N\s*=\s*(\d+(?:,\d{3})*)\s*\)'
+    cell = r'\b([A-Za-z]\w*)\s+(\d+(?:,\d{3})*)\s*\(\s*\d+(?:\.\d+)?\s*%?\s*\)'
+    sizes = {}
+    for name, size in re.findall(header, text, re.I):
+        sizes.setdefault(name, set()).add(canon(size))
+    if not sizes:
+        return False, ''
+    groups, rows = set(), {}
+    category = ''
+    for m in re.finditer(r'\b(Yes|No)\b(?!\.)|' + cell, text, re.I):
+        if m[1]:
+            category = m[1].lower()
+        elif m[2] in sizes:
+            name, count = m[2], canon(m[3])
+            if count == part:
+                groups.add(name)
+            if category:
+                rows.setdefault(name, {}).setdefault(category, set()).add(count)
+    totals = {name for name, ns in sizes.items() if total in ns}
+    if groups and totals and groups.isdisjoint(totals):
+        return True, '分子和分母像是两组人的'
+    if len(groups & totals) == 1:
+        name = next(iter(groups & totals))
+        counts = rows.get(name, {})
+        if len(sizes[name]) == 1 and all(len(counts.get(k, ())) == 1 for k in ('no', 'yes')):
+            a, b = (int(next(iter(counts[k]))) for k in ('no', 'yes'))
+            if part in (str(a), str(b)) and a + b > int(total):
+                return False, f'{name} 两类人数加起来 {a} + {b} = {a+b}，比表头的 {total} 多，可能是表头、计数或分母有一处写法不同'
+    return False, ''
 
 
 def invented(note, allowed):

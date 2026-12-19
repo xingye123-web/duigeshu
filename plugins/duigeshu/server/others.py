@@ -24,14 +24,19 @@ def read_table():
 TABLE = read_table()
 
 
+def ungroup(quote):
+    """论文会写成 10 000 或 17,000，先去掉千位分隔。"""
+    return re.sub(r'(?<=\d)[ ,\u2009\u202f\u00a0](?=\d{3}(?!\d))', '', quote)
+
+
 def in_quote(quote):
-    """原句里的数。论文会写成 10 000 或 17,000，先去掉千位分隔。"""
-    return {n.v for n in numbers(re.sub(r'(?<=\d)[ ,\u2009\u202f\u00a0](?=\d{3}(?!\d))', '', quote))}
+    return {n.v for n in numbers(ungroup(quote))}
 
 
 def menu():
     return {'说明': '下面每篇都有论文原句。挑 5 到 8 篇差别大的，读出各自说的步数，再用 show_others 摆到页面上。'
                   '只挑原句里直接写了“每天多少步”的。low 和 high 必须是原句里的数；只有一个数时两个填一样。'
+                  '一篇分两组给出不同范围时，同一个 id 写两行，why 分别写明是哪组人。'
                   '原句里两个数说的是两种结果（例如死亡和心血管病）时，why 要写明各是哪一种。'
                   'why 只说原句和表里写了的，不要把“超过多少步更好”写反，也不要自己加“最优”。',
             '为什么会不一样': '人群年龄、看的结果（死亡、心血管病、糖尿病）、戴在哪里、用什么设备和算法，都会让步数不同。',
@@ -47,14 +52,18 @@ NEEDS = {'低于|少于|不到|以下': r'fewer|less than|below|under|lower than
 
 def joined(quote, low, high):
     """原句是不是把这两个数写成一段范围，例如 6000-8000、between 6000 and 10 000。不是的话，它们是两个单独的数。"""
-    flat = re.sub(r'(?<=\d)[ ,\u2009\u202f\u00a0](?=\d{3}(?!\d))', '', quote)
-    return low == high or bool(re.search(rf'(?<!\d){low}{SEP}{high}(?!\d)', flat, re.I))
+    flat = ungroup(quote)
+    if low == high or re.search(rf'(?<!\d){low}{SEP}{high}(?!\d)', flat, re.I):
+        return True
+    if re.search(rf'(?<!\d){low}{SEP}\d+', flat, re.I) and re.search(rf'\d+{SEP}{high}(?!\d)', flat, re.I):
+        raise ValueError('这篇分了两组人，请拆成两行，各写一段')
+    return False
 
 
 def arrange(rows):
     if not 2 <= len(rows) <= 10:
-        raise ValueError('请挑 2 到 10 篇')
-    out = []
+        raise ValueError('请写 2 到 10 行')
+    out, seen = [], {}
     for x in rows:
         r = TABLE.get(str(x.get('id', '')))
         if not r:
@@ -77,6 +86,10 @@ def arrange(rows):
             raise ValueError('low 不能大于 high')
         if not 500 <= ends[0] <= ends[1] <= 20000:
             raise ValueError('这个数不像每天的步数，请重读原句')
+        previous = seen.setdefault(r['pmid'], [])
+        if ends in previous or len(previous) >= 2:
+            raise ValueError('同一篇最多写两行，每行写不同的步数范围')
+        previous.append(ends)
         out.append({'谁': f"{r['第一作者']} {r['年份']}", 'low': ends[0], 'high': ends[1], '是一段范围': joined(r['原文引句'], *said), '为什么': why,
                     '题目': r['标题'], '原句': r['原文引句'], '链接': 'https://doi.org/' + r['doi']})
     return sorted(out, key=lambda r: (r['low'] + r['high'], r['谁']))
