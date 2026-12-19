@@ -1,0 +1,109 @@
+{
+ "summary": {
+  "total_cases": 6,
+  "missing_predictions": 0,
+  "valid_schema_count": 6,
+  "schema_compliance_rate": 1.0,
+  "error_cases": 3,
+  "verifiable_error_cases": 3,
+  "detected_count": 3,
+  "missed_as_consistent": 0,
+  "unverifiable_on_error": 0,
+  "detection_rate": 1.0,
+  "verifiable_detection_rate": 1.0,
+  "normal_cases": 3,
+  "verifiable_normal_cases": 2,
+  "false_positive_count": 0,
+  "unverifiable_on_normal": 1,
+  "false_positive_rate": 0.0,
+  "verifiable_false_positive_rate": 0.0,
+  "unverifiable_count": 1,
+  "unverifiable_rate": 0.1667
+ },
+ "by_split": {
+  "blind_normal": {
+   "total": 3,
+   "error_total": 0,
+   "detected": 0,
+   "normal_total": 3,
+   "false_positives": 0,
+   "unverifiable": 1,
+   "valid_schema": 3,
+   "verifiable_error_cases": 0,
+   "verifiable_normal_cases": 2,
+   "detection_rate": null,
+   "verifiable_detection_rate": null,
+   "false_positive_rate": 0.0,
+   "verifiable_false_positive_rate": 0.0,
+   "unverifiable_rate": 0.3333,
+   "schema_compliance_rate": 1.0
+  },
+  "blind_correction": {
+   "total": 3,
+   "error_total": 3,
+   "detected": 3,
+   "normal_total": 0,
+   "false_positives": 0,
+   "unverifiable": 0,
+   "valid_schema": 3,
+   "verifiable_error_cases": 3,
+   "verifiable_normal_cases": 0,
+   "detection_rate": 1.0,
+   "verifiable_detection_rate": 1.0,
+   "false_positive_rate": null,
+   "verifiable_false_positive_rate": null,
+   "unverifiable_rate": 0.0,
+   "schema_compliance_rate": 1.0
+  }
+ },
+ "cases": [
+  {
+   "case_id": "Q01",
+   "split": "blind_normal",
+   "expected": "吻合",
+   "predicted": "吻合",
+   "schema_ok": true,
+   "schema_errors": []
+  },
+  {
+   "case_id": "Q02",
+   "split": "blind_normal",
+   "expected": "吻合",
+   "predicted": "吻合",
+   "schema_ok": true,
+   "schema_errors": []
+  },
+  {
+   "case_id": "Q03",
+   "split": "blind_correction",
+   "expected": "不一致",
+   "predicted": "不一致",
+   "schema_ok": true,
+   "schema_errors": []
+  },
+  {
+   "case_id": "Q04",
+   "split": "blind_normal",
+   "expected": "吻合",
+   "predicted": "无法核验",
+   "schema_ok": true,
+   "schema_errors": []
+  },
+  {
+   "case_id": "Q05",
+   "split": "blind_correction",
+   "expected": "不一致",
+   "predicted": "不一致",
+   "schema_ok": true,
+   "schema_errors": []
+  },
+  {
+   "case_id": "Q06",
+   "split": "blind_correction",
+   "expected": "不一致",
+   "predicted": "不一致",
+   "schema_ok": true,
+   "schema_errors": []
+  }
+ ]
+}

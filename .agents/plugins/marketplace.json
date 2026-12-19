@@ -1,0 +1,12 @@
+{
+  "name": "duigeshu-local",
+  "interface": { "displayName": "对个数" },
+  "plugins": [
+    {
+      "name": "duigeshu",
+      "source": { "source": "local", "path": "./plugins/duigeshu" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

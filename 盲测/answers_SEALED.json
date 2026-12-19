@@ -1,0 +1,50 @@
+[
+  {
+    "case_id": "Q01",
+    "expected_result": "吻合",
+    "split": "blind_normal",
+    "correction_doi": "",
+    "correction_quote": "",
+    "answer": "30 / 128 × 100% = 23.43750000%，按原精度四舍五入为 23.4%，与 23.4% 吻合。分母是全部患者数。"
+  },
+  {
+    "case_id": "Q02",
+    "expected_result": "吻合",
+    "split": "blind_normal",
+    "correction_doi": "",
+    "correction_quote": "",
+    "answer": "77 / 156 × 100% = 49.35897436%，按原精度四舍五入为 49%，与 49% 吻合。分母是病情不稳定的患者数。"
+  },
+  {
+    "case_id": "Q03",
+    "expected_result": "不一致",
+    "split": "blind_correction",
+    "correction_doi": "10.1007/s00702-022-02533-1",
+    "correction_quote": "Due to an administrative error, 73 individuals were wrongfully assigned to the Simulation Group. Correction of this error consequently reduced its sample size from 242 to 169 individuals. This did not affect the development of the ADHD Credibility Index (ACI). However, it resulted in an underestimation of the index’ classification accuracy in its initial validation. The corrected demographic data of the Simulation Group (see amended Table 1) differed from those of the other experimental groups as described in the original publication.",
+    "answer": "178 / 242 × 100% = 73.55371901%，按原精度四舍五入为 73.55%，与 73.60% 不一致。按题面显示的两位小数核验。若先取一位再补零，可产生该写法。通知重订了这一组的人数及人口统计资料，并未将舍入本身列作更正原因。"
+  },
+  {
+    "case_id": "Q04",
+    "expected_result": "吻合",
+    "split": "blind_normal",
+    "correction_doi": "",
+    "correction_quote": "",
+    "answer": "n = 6 + 12 = 18; df = 16; t = 0.51 × √(16 / (1 − 0.51²)) ≈ 2.37161208; 2 × P(T₁₆ ≥ |t|) ≈ 0.030597317，按原精度四舍五入为 0.031，与 0.031 吻合。按全样本的 Spearman 相关系数作常用双侧 t 近似，不是原始秩数据的精确置换检验。"
+  },
+  {
+    "case_id": "Q05",
+    "expected_result": "不一致",
+    "split": "blind_correction",
+    "correction_doi": "10.1038/s41598-023-46703-x",
+    "correction_quote": "“Specifically, when only 30% of the population supported vaccination and participants had lower reactance (− 1SD of the mean), requiring the vaccine had no effect on intentions (requirement vs. freedom: t(708) = 2.14, p = .08; requirement vs. control for choice freedom: t(708) = 1.37, p = .36). When only 30% of the population supported vaccination and participants had higher reactance (+ 1SD of the mean), the requirement condition produced stronger intentions than the control for choice freedom condition t(708) = 3.70, p = .0007, Mdiff = 0.38, SDdiff = 0.10, 95% CI[0.14, 0.62], d = 0.14 but was similar to the freedom condition, t(708) = 1.48, p = .30.” now reads: “Specifically, when only 30% of the population supported vaccination and participants had lower reactance (− 1SD of the mean), requiring the vaccine had no effect on intentions (requirement vs. control for choice freedom: t(1775) = 1.67, p = .10; requirement vs. freedom: t(1775) = .60, p = .55). When only 30% of the population supported vaccination and participants had higher reactance (+ 1SD of the mean), the requirement condition produced stronger intentions than the freedom condition t(1775) = 3.45, p = .0006, Mdiff = 0.23, SDdiff = 0.07, 95% CI[0.10, 0.35], d = 0.16 but was similar to the control for choice freedom condition, t(1775) = 1.61, p = .11.”",
+    "answer": "2 × P(T₇₀₈ ≥ |2.14|) = 0.032695914，按原精度四舍五入为 0.03，与 .08 不一致。按段内未注明调整的双侧 t 检验复算；单侧上尾也不吻合。多重比较调整可能改变 p，不能由此断定作者误算。通知整体替换了该组比较。"
+  },
+  {
+    "case_id": "Q06",
+    "expected_result": "不一致",
+    "split": "blind_correction",
+    "correction_doi": "10.1093/geroni/igad122",
+    "correction_quote": "p.3 column 2 line 48: “Among the 5,490 participants, 1,248 (25.0%) were socially isolated, and 595 (11.5%) were lonely; those who were socially isolated were more likely to feel lonely com- pared to those who were not (p <.001).” Corrected to: “Among the 5,490 participants, 1,248 (25.3%) were socially isolated, and 595 (11.5%) were lonely; those who were socially isolated were more likely to feel lonely compared to those who were not (p <.001).”",
+    "answer": "1,248 / 5,490 × 100% = 22.73224044%，按原精度四舍五入为 22.7%，与 25.0% 不一致。按句首明示的总人数核验。通知改为 25.3%，并非以上述总数为分母；原文表 1 排除 560 名未答者后，1248 / 4930 × 100% ≈ 25.3%。不以表外数据判题。"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "name": "duigeshu",
+  "version": "0.5.4",
+  "description": "圈住论文里的一个数，用本机程序重算，把出处、算式和可能的正当原因贴在旁边；也能用本机的步数表换个数法重算。",
+  "author": { "name": "对个数团队" },
+  "license": "MIT",
+  "keywords": ["论文核查", "可重复性", "统计", "科研"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "对个数",
+    "shortDescription": "圈住论文里的一个数，重算给你看",
+    "longDescription": "打开一篇论文，圈住一个数。Spark-X2.6 去找出处和算法，本机程序负责计算，结论只有三种：吻合、不一致、无法核验。",
+    "developerName": "对个数团队",
+    "category": "Productivity",
+    "capabilities": ["Interactive"],
+    "defaultPrompt": ["用对个数打开一篇论文，我来圈数", "把我刚圈的数核对一下", "换成我的步数：帮我写个步数算法", "把今天的核对记录存下来"]
+  }
+}

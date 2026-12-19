@@ -1,0 +1,37 @@
+[
+  {
+    "case_id": "DEV-001",
+    "source": "doi: 10.1038/s41467-024-49542-0 (Results, paragraph 1; PMC11183112)",
+    "license": "CC BY 4.0",
+    "text": "As shown in Supplementary Fig. 1, of the 502,401 UK Biobank participants, 118,381 had T2D at baseline, of whom 22,309 had accelerometry data. After excluding those who had insufficient wear time (n = 1538), daylight saving time shifts during wear period (n = 909), and missing information on covariates (n = 238), 19,624 participants with T2D were left in the main analysis, with a mean age of 62.3 years (standard deviation, 7.8 years) and 44.4% were males.",
+    "circle": "118,381"
+  },
+  {
+    "case_id": "DEV-002",
+    "source": "doi: 10.1038/s41467-021-26067-4 (Results, 'Relational norms vary across common dyadic relationships'; PMC8486868)",
+    "license": "CC BY 4.0",
+    "text": "The reciprocity function generally was prescribed for most dyads (M across dyads = 54.23, SD = 49.64; higher than the scale midpoint with a Bonferroni corrected alpha = .0125, t(8,459) = 100.47, p < .001, d = 1.09; note that all tests reported in the manuscript are two-sided). Meanwhile, the mating function was negatively prescribed (i.e., proscribed) for most dyads (M across dyads = −63.02, SD = 62.01; lower than the scale midpoint with the same correction, t(8,459) = 230.76, p < 0.001, d = 1.82), with a few obvious exceptions (romantic partners, M = 95.12, SD = 12.94; friends-with-benefits, M = 58.43, SD = 51.21).",
+    "circle": "230.76"
+  },
+  {
+    "case_id": "DEV-003",
+    "source": "doi: 10.1038/s41433-025-04020-9 (Results; PMC12624108)",
+    "license": "CC BY 4.0",
+    "text": "The overall carbon footprint per injection was approximately 2.3 kg CO2 for aflibercept 2 mg PFS and 2.1 kg CO2 for aflibercept 8 mg PFS (Fig. 2). The reduction in packet size of aflibercept 8 mg PFS (70 × 137 × 31 mm) relative to aflibercept 2 mg PFS (94 × 135 × 31 mm) allowed approximately 67% more units to fit on a single pallet, decreasing transport emissions by one-third. Improvements in packet composition decreased emissions for packaging creation by 60%, whereas patient travel and waste disposal emissions were unchanged or similar per injection for both formulations.",
+    "circle": "67%"
+  },
+  {
+    "case_id": "DEV-004",
+    "source": "doi: 10.1038/s41591-023-02668-y (Methods/Results, 'RAPNO criteria (secondary endpoints)'; PMC10803270)",
+    "license": "CC BY 4.0",
+    "text": "Seventy-six patients in arm 1 were deemed evaluable for efficacy by the IRC per RAPNO and RANO-LGG criteria, which use T2-weighted imaging for response assessment. The ORR per RAPNO criteria was 51% (95% CI: 40–63), including 28 (37%; 95% CI: 26–49) patients with a PR (≥50% reduction from baseline by sum of the product of the perpendicular diameters (SPPD)) and 11 (14%; 95% CI: 8–24) patients with a minor response (MR; 25–49% reduction from baseline by SPPD). Twenty-three (30%) patients had a BOR of SD, resulting in a CBR of 82%. Thirty-one patients initially had PD according to RAPNO criteria per IRC evaluation but continued tovorafenib treatment due to the absence of PD by RANO-HGG criteria per investigator, consistent with the trial design and primary endpoint assessment.",
+    "circle": "Thirty-one"
+  },
+  {
+    "case_id": "DEV-005",
+    "source": "doi: 10.1038/s41598-024-68145-9 (Results, 'Victimization effects on need for ingroup agency and communion'; PMC11294615)",
+    "license": "CC BY 4.0",
+    "text": "We assumed structural victimization of the younger generation to increase the younger’s need for ingroup agency but not their need for ingroup communion (H2). To test this hypothesis, we conducted a repeated measures ANOVA with structural victimization salience as between-subjects factor and the need for agency and the need for communion as within-subjects factor. The results show that structural victimization salience did not affect participants need for ingroup agency or communion, main effect, F(1,432) = 55.19, p < 0.001, η2 = 0.11, within-between interaction. F(1,432) = 0.94, p = 0.333, η2 = 0.002.",
+    "circle": "55.19"
+  }
+]

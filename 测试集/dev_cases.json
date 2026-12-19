@@ -1,0 +1,111 @@
+[
+  {
+    "case_id": "DEV-001",
+    "split": "dev_correction",
+    "expected_result": "不一致",
+    "original_doi": "10.1038/s41467-024-49542-0",
+    "original_pmcid": "PMC11183112",
+    "correction_doi": "10.1038/s41467-024-54119-y",
+    "correction_pmcid": "PMC11574098",
+    "license": "CC BY 4.0",
+    "license_evidence": "PMC11574098 / PMC11183112 JATS XML <license>: https://creativecommons.org/licenses/by/4.0/ Open Access This article is licensed under a Creative Commons Attribution 4.0 International License.",
+    "reference_input": {
+      "kind": "profile",
+      "source": "10.1038/s41467-024-49542-0 (Results, paragraph 1)",
+      "metric": "prevalence",
+      "part": "118381",
+      "total": "502401",
+      "reported": "23.6%",
+      "verified": true
+    },
+    "answer": "不一致。更正前误将 118,381（23.6%）记为基线 2 型糖尿病患者数（且其中 44.4% 为男性），原因是 STATA 16.0 将 HbA1c 缺失值默认视作正无穷并入组；更正后实为 32,709（4604 人有加速度计数据，剔除 312、174、115 后余 4003 人，63.0% 为男性）。",
+    "correction_quote": "The error occurred due to the default setting of the STATA 16.0 software, which assigns missing values as positive infinity when defining diabetes using HbA1c ≥ 48 mmol/mol, resulting in the inclusion of individuals with missing blood glucose data and an inflated sample size. ... The sentence that read “As shown in Supplementary Fig. 1, of the 502,401 UK biobank participants, 118,381 had T2D at baseline, of whom 22,309 had accelerometry data.”, now reads “As shown in Supplementary Fig. 1, of the 502,401 UK biobank participants, 32,709 had T2D at baseline, of whom 4604 had accelerometry data.”."
+  },
+  {
+    "case_id": "DEV-002",
+    "split": "dev_correction",
+    "expected_result": "不一致",
+    "original_doi": "10.1038/s41467-021-26067-4",
+    "original_pmcid": "PMC8486868",
+    "correction_doi": "10.1038/s41467-024-52274-w",
+    "correction_pmcid": "PMC11387412",
+    "license": "CC BY 4.0",
+    "license_evidence": "PMC11387412 / PMC8486868 JATS XML <license>: Open Access This article is licensed under a Creative Commons Attribution 4.0 International License.",
+    "reference_input": {
+      "kind": "pvalue",
+      "source": "10.1038/s41467-021-26067-4 (Results, 'Relational norms vary across common dyadic relationships')",
+      "test": "t",
+      "stat": "230.76",
+      "df": ["8459"],
+      "tail": "two-sided",
+      "reported": "p < 0.001",
+      "verified": true
+    },
+    "answer": "不一致。由文中同句给出的 M = −63.02、SD = 62.01、N = 8,460（df = 8,459）反算与量表中点 0 的单样本 t 与 Cohen's d，应为 |t| = 63.02 / (62.01 / √8460) ≈ 93.48、|d| = 63.02 / 62.01 ≈ 1.02，而非误报的 t(8,459) = 230.76、d = 1.82。",
+    "correction_quote": "1. In the results section titled ‘Relational norms vary across common dyadic relationships’ in comparing the average prescription for the mating function against the scale midpoint, the t-value and d-value were misreported. The original incorrect sentence reads ‘Meanwhile, the mating function was negatively prescribed (i.e., proscribed) for most dyads (M across dyads = −63.02, SD = 62.01; lower than the scale midpoint with the same correction, t(8,459) = 230.76, p < 0.001, d = 1.82)…’ The correct sentence reads ‘Meanwhile, the mating function was negatively prescribed (i.e., proscribed) for most dyads (M across dyads = −63.02, SD = 62.01; lower than the scale midpoint with the same correction, t(8,459) = 93.48, p < 0.001, d = 1.02)…’"
+  },
+  {
+    "case_id": "DEV-003",
+    "split": "dev_correction",
+    "expected_result": "不一致",
+    "original_doi": "10.1038/s41433-025-04020-9",
+    "original_pmcid": "PMC12624108",
+    "correction_doi": "10.1038/s41433-026-04663-2",
+    "correction_pmcid": "PMC13462079",
+    "license": "CC BY 4.0",
+    "license_evidence": "PMC13462079 / PMC12624108 JATS XML <license>: https://creativecommons.org/licenses/by/4.0/ Open Access This article is licensed under a Creative Commons Attribution 4.0 International License.",
+    "reference_input": {
+      "kind": "percentage",
+      "source": "10.1038/s41433-025-04020-9 (Results)",
+      "part": "96100",
+      "total": "297290",
+      "reported": "67%",
+      "verified": true
+    },
+    "answer": "不一致。按更正前所写尺寸 70×137×31 mm（297,290 mm³）与 94×135×31 mm（393,390 mm³）计算，体积增幅仅约 32.3%，远低于所报“approximately 67%”；原因在于 135 mm 系 165 mm 之笔误（94×165×31 = 480,810 mm³，比值为 1.617）。",
+    "correction_quote": "In this article, the current text has been published erroneously: ‘The reduction in packet size of aflibercept 8 mg PFS (70 × 137 × 31 mm) relative to aflibercept 2 mg PFS (94 × 135 × 31 mm) allowed approximately 67% more units to fit on a single pallet, decreasing transport emissions by one-third.’ It should read: 'The reduction in packet size of aflibercept 8 mg PFS (70 × 137 × 31 mm) relative to aflibercept 2 mg PFS (94 × 165 × 31 mm) allowed approximately 67% more units to fit on a single pallet, decreasing transport emissions by one-third.’"
+  },
+  {
+    "case_id": "DEV-004",
+    "split": "dev_correction",
+    "expected_result": "不一致",
+    "original_doi": "10.1038/s41591-023-02668-y",
+    "original_pmcid": "PMC10803270",
+    "correction_doi": "10.1038/s41591-024-02910-1",
+    "correction_pmcid": "PMC11108768",
+    "license": "CC BY 4.0",
+    "license_evidence": "PMC11108768 / PMC10803270 JATS XML <license>: https://creativecommons.org/licenses/by/4.0/ Open Access This article is licensed under a Creative Commons Attribution 4.0 International License.",
+    "reference_input": {
+      "kind": "reconcile",
+      "source": "10.1038/s41591-023-02668-y (Results, 'RAPNO criteria (secondary endpoints)')",
+      "total": "76",
+      "excluded": ["28", "11", "23"],
+      "reported": "31",
+      "verified": true
+    },
+    "answer": "不一致。RAPNO 可评估总人数为 76 人，其中 PR 28 人、MR 11 人、SD 23 人（合计 62 人），余下至多 14 人，与原句“Thirty-one patients initially had PD”加减不符；实为 13（17.1%）与 31 数字倒置。",
+    "correction_quote": "In the version of the article initially published, in the third paragraph of the “RAPNO criteria (secondary endpoints)” section, the text now reading “Thirteen (17.1%) patients initially had a best overall response of PD…” originally read “Thirty-one patients initially had PD…”. This has been corrected in the HTML and PDF versions of the article."
+  },
+  {
+    "case_id": "DEV-005",
+    "split": "dev_correction",
+    "expected_result": "不一致",
+    "original_doi": "10.1038/s41598-024-68145-9",
+    "original_pmcid": "PMC11294615",
+    "correction_doi": "10.1038/s41598-024-74254-2",
+    "correction_pmcid": "PMC11466947",
+    "license": "CC BY 4.0",
+    "license_evidence": "PMC11466947 / PMC11294615 JATS XML <license>: Open Access This article is licensed under a Creative Commons Attribution 4.0 International License.",
+    "reference_input": {
+      "kind": "pvalue",
+      "source": "10.1038/s41598-024-68145-9 (Results, 'Victimization effects on need for ingroup agency and communion')",
+      "test": "F",
+      "stat": "55.19",
+      "df": ["1", "432"],
+      "reported": "p < 0.001",
+      "verified": true
+    },
+    "answer": "不一致。正文主句写明结构性受害凸显性“did not affect”被试需求，却紧接报出极显著主效应 F(1,432) = 55.19, p < 0.001, η2 = 0.11，文字结论与统计量直接矛盾；更正后主效应实为 F(1,432) = 0.35, p = 0.554, η2 = 0.001。",
+    "correction_quote": "As a result, in the section “Victimization effects on need for ingroup agency and communion”, “The results show that structural victimization salience did not affect participants need for ingroup agency or communion, main effect, F(1,432) = 55.19, p < 0.001, η2 = 0.11, within-between interaction.” now reads: “The results show that structural victimization salience did not affect participants need for ingroup agency or communion, main effect, F(1,432) = 0.35, p = 0.554, η2 = 0.001. within-between interaction.”"
+  }
+]

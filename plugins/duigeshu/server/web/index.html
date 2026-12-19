@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对个数</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong>对个数</strong>
+  <span id="name"></span>
+  <span id="hint" role="status" aria-live="polite"></span>
+  <button id="other" type="button" hidden></button>
+  <button id="ask" type="button" aria-expanded="false" aria-controls="talk"></button>
+  <button id="swap" type="button" aria-expanded="false" aria-controls="lab"></button>
+</header>
+<main id="drop">
+  <section id="empty">
+    <h1></h1>
+    <p></p>
+    <label class="pick"><input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp"><span></span></label>
+  </section>
+  <div id="sheet" hidden>
+    <div id="pages"></div>
+    <aside id="margin" aria-label="批注"><p id="none"></p></aside>
+    <svg id="lines" aria-hidden="true"></svg>
+  </div>
+</main>
+<section id="talk" class="panel" hidden aria-labelledby="talkTitle">
+  <div class="bar"><h2 id="talkTitle"></h2><button type="button" class="close" id="talkClose" aria-label="关闭">×</button></div>
+  <p id="talkNote" class="dim"></p>
+  <div id="axis" aria-hidden="true"></div>
+  <ol id="rows"></ol>
+</section>
+<section id="lab" class="panel" hidden aria-labelledby="labTitle">
+  <div class="bar"><h2 id="labTitle"></h2><button type="button" class="close" id="labClose" aria-label="关闭">×</button></div>
+  <p id="labPrivacy"></p>
+  <p id="labNone"></p>
+  <div id="labWork">
+    <p id="labAbout"></p>
+    <div class="row"><label class="pick"><input id="steps" type="file" accept=".csv"><span></span></label><button type="button" id="labFake"></button></div>
+    <p id="labFormat" class="dim"></p>
+    <label class="slide"><span></span><output></output><input id="min_steps" type="range" min="0" max="100" value="10"></label>
+    <label class="slide"><span></span><output></output><input id="gap" type="range" min="0" max="15" value="1"></label>
+    <p id="labNow" role="status" aria-live="polite"></p>
+    <div id="labRuns"></div>
+    <details id="labCode"><summary></summary><pre></pre></details>
+  </div>
+</section>
+<form id="typed" hidden>
+  <label for="words"></label>
+  <textarea id="words" rows="3" maxlength="2000"></textarea>
+  <div><button type="submit"></button><button type="button" id="cancel"></button></div>
+</form>
+<footer></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
