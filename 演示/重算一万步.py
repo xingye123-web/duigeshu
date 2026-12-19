@@ -17,7 +17,7 @@ A = {'ADEPT': 'total_adeptsteps', 'stepcount(SSL)': 'total_scsslsteps', 'Verisen
 d = pyreadr.read_r(sys.argv[1])[None]
 v = d[d.valid_accel.astype(str).isin(['True', '1', 'TRUE', '1.0']) & (d.age_in_years_at_screening >= 18)]
 near = v[v.total_scrfsteps.between(9900, 10100)]
-out = {'成年人': len(v), '恰好一万步': len(near), '占比': round(100 * len(near) / len(v), 1),
+out = {'成年人': len(v), '一万步上下': len(near), '占比': round(100 * len(near) / len(v), 1),
        '各算法': {k: [round(v[c].astype(float).mean()), round(near[c].astype(float).median())] for k, c in A.items()}}
 Path(__file__).with_name('重算结果.json').write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
 print(json.dumps(out, ensure_ascii=False, indent=1))

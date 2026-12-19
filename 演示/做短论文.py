@@ -6,7 +6,7 @@ import pymupdf
 
 H = Path(__file__).resolve().parent
 r = json.loads((H / '重算结果.json').read_text(encoding='utf-8'))
-n, m, pct, A = r['成年人'], r['恰好一万步'], r['占比'], r['各算法']
+n, m, pct, A = r['成年人'], r['一万步上下'], r['占比'], r['各算法']
 rows = ''.join(f'<tr><td>{k}</td><td>{a:,}</td><td>{b:,}</td></tr>' for k, (a, b) in sorted(A.items(), key=lambda x: x[1]))
 body = f'''
 <p class="n">对个数团队的演示短论文，2026 年 12 月，CC BY 4.0。初稿由 Gemini 写，Claude 核对事实后改过。</p>

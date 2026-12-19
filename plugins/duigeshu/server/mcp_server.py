@@ -20,7 +20,7 @@ from desk import Desk                                     # noqa: E402
 import others                                             # noqa: E402
 from evidence import canon, fake_quotes, invented, numbers, other_pair, rude, verify   # noqa: E402
 
-VERSION = '0.6.0'
+VERSION = '0.6.2'
 DESK = Desk()
 KINDS = ['reconcile', 'percentage', 'pvalue', 'grim', 'errorbar', 'profile', 'onesample', 'change']
 NOT_FROM_PAPER = {'kind', 'quotes', 'circle_id', 'reference_id', 'test', 'tail', 'disjoint', 'weighted',
@@ -48,7 +48,7 @@ def open_paper(path='', popup=False):
         DESK.open_file(path)
     url = DESK.url()
     if not popup:
-        return {'网址': url, '下一步': f'这次回答只写这两行，然后结束：\n[打开论文，开始圈数]({url})\n圈好以后回来说一声“圈好了”。\n'
+        return {'网址': url, '下一步': f'用户还交代了别的事（例如写步数算法）就先做完，再写这两行。没有别的事，这次回答只写这两行，然后结束：\n[打开论文，开始圈数]({url})\n圈好以后回来说一声“圈好了”。\n'
                                   '等用户说圈好了，再调用 wait_circle。'}
     if not os.environ.get('DUIGESHU_NO_BROWSER'):
         webbrowser.open(url)
@@ -301,7 +301,7 @@ def show_others(rows):
     DESK.compare(done=True)
     return {'状态': '已经摆到页面上', '一共': len(out), '来历': others.ORIGIN['原句'] + '（' + others.ORIGIN['年份'] + ' 年，厂家年表）',
             '下一步': '用一两句话告诉用户，各家的数为什么不一样。不要说谁对谁错，也不要建议每天走多少步。'
-                     '讲来历时只能说 1965 年厂家推出计步器时已经有“一日一万步”运动，不能说一万最早出自哪里、是谁定的。'}
+                     '讲来历时只能说 1965 年厂家推出计步器时已经有“一日一万步”运动，不能说一万最早出自哪里、是谁定的，也不能说它有没有医学研究作依据，这些来源里都没写。'}
 
 
 def sample_steps():

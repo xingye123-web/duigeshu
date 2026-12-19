@@ -108,7 +108,7 @@ class Lab:
     # ---- 模型这一侧：只有假数据 ----
     def sample(self):
         return {'说明': '下面是随机生成的假步数，不是用户的。用户的步数只在本机页面上算，你看不到，也不要去找。', '写法': RULES,
-                '假步数的前 30 行': fake_rows()[:30], '下一步': '要求都写在这里了，不用去翻插件的源码。写好直接调用 save_counter，程序会在假步数上替你试跑。'}
+                '假步数的前 30 行': fake_rows()[:30], '下一步': '要求都写在这里了，不用去翻插件的源码。写好直接调用 save_counter，程序会在假步数上替你试跑。光把代码写在回答里不算数，页面上什么也不会有；没收到 save_counter 的回话，就不能说“已提交”“试跑通过”。'}
 
     def save(self, code, about='', other_rule=False):
         if not isinstance(code, str) or not code.strip():

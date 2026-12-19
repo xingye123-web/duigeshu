@@ -1,0 +1,143 @@
+{
+  "工具": "对个数 0.6.2",
+  "生成时间": "2026-12-19 01:47:39",
+  "论文": "糖尿病步数论文_更正前.pdf",
+  "论文 SHA-256": "244e007dd7473275571368dea863117ad6e53a68f072e2f473912d2901a9fc65",
+  "核对记录": [
+    {
+      "check_id": "K1",
+      "时间": "2026-12-19 01:46:08",
+      "circle_id": 1,
+      "顺着查到的": false,
+      "算法": "reconcile",
+      "数都在原文里": true,
+      "每个数指谁": "分母（总数）指在基线时有 T2D 且有加速度计数据的 22,309 人；剔除项依次是佩戴时间不足的 1,538 人、佩戴期间夏令时切换的 909 人、协变量信息缺失的 238 人；reported 指论文给出的主分析剩余人数 19,624。",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 1,
+          "原文": "of the 502,401 UK biobank participants, 118,381 had T2D at baseline, of whom 22,309 had accelerometry data. After excluding those who had insufficient wear time (n = 1538), daylight saving time shifts during wear period (n = 909), and missing information on covariates (n = 238), 19,624 participants with T2D were left in the main analysis"
+        }
+      ],
+      "圈住的数": "19624",
+      "出处": "糖尿病步数论文_更正前.pdf 第 1 页：“of the 502,401 UK biobank participants, 118,381 had T2D at baseline, of whom 22,309 had accelerometry data. After excluding those who had insufficient wear time (n = 1538), daylight saving time shifts during wear period (n = 909), and missing information on covariates (n = 238), 19,624 participants with T2D were left in the main analysis”",
+      "算式": "22309 − 1538 − 909 − 238 = 19624",
+      "结果": "吻合",
+      "可能的正当原因": [],
+      "建议": "在当前输入和精度下相符，仍需确认来源及方法。"
+    },
+    {
+      "check_id": "K2",
+      "时间": "2026-12-19 01:46:46",
+      "circle_id": 1,
+      "顺着查到的": true,
+      "算法": "profile",
+      "数都在原文里": true,
+      "每个数指谁": "分子 118,381 指基线时有 2 型糖尿病的 UK Biobank 参与者人数；分母 502,401 指 UK Biobank 基线入组总人数；参照值 ukb_prevalence_baseline_t2d 是 2006–2010 年 UK Biobank 基线入组人群的 T2D 患病率。",
+      "要求重读": true,
+      "引文全文": [
+        {
+          "页": 1,
+          "原文": "of the 502,401 UK biobank participants, 118,381 had T2D at baseline"
+        }
+      ],
+      "圈住的数": "118381/502401",
+      "出处": "糖尿病步数论文_更正前.pdf 第 1 页：“of the 502,401 UK biobank participants, 118,381 had T2D at baseline” | 参照：10.1371/journal.pone.0162388 (Table 2, Table 4, Testing); 10.1136/bmjdrc-2019-000765 (Table 1); https://biobank.ndph.ox.ac.uk/showcase/field.cgi?id=2443",
+      "算式": "118381 ÷ 502401 × 100% ≈ 23.56%，参照范围 [4.57, 5.04]%，依据为 下限 21,234/465,037=4.57%（bmjdrc-2019-000765 Table 1：白人 20,068+南亚裔 1,166，分母 457,935+7,102）；算法 T2D 23,843/502,665=4.74%（pone.0162388 Table 4 probable 20,570+possible 3,273，原文报 4.7%）；上限 25,336/502,665=5.04%（pone.0162388 Table 2 非妊娠医生诊断糖尿病，原文报 5.1%；含妊娠期为 26,408/502,665=5.25%）",
+      "结果": "无法核验",
+      "可能的正当原因": [
+        "初算没对上，还没有重读原文",
+        "是参照上限的 4.7 倍，先查这一步是怎么筛人的",
+        "诊断口径更宽时比例会高一些。查到的最高一组是 8.21%（宽口径基线全类型糖尿病），但那是另一群人，只作背景，不能拿来下结论",
+        "超出给定范围仅提示复核，核对筛选条件、随访时间和分母"
+      ],
+      "建议": "重读原文，确认每个数指的是谁，再算一次。"
+    },
+    {
+      "check_id": "K3",
+      "时间": "2026-12-19 01:47:06",
+      "circle_id": 1,
+      "顺着查到的": true,
+      "算法": "profile",
+      "数都在原文里": true,
+      "每个数指谁": "分子 118,381 指基线时按自报、随机血糖、HbA1c 多来源整合识别出的 2 型糖尿病患者人数；分母 502,401 指 UK Biobank 基线入组总人数；参照值 ukb_prevalence_baseline_t2d 是 2006–2010 年 UK Biobank 基线入组人群、以自我报告医生诊断或 Eastwood 算法判定的 T2D 患病率。",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 1,
+          "原文": "of the 502,401 UK biobank participants, 118,381 had T2D at baseline"
+        },
+        {
+          "页": 1,
+          "原文": "participants with T2D at baseline were identified through an integration of multiple data sources: self-reported T2D, measured random glucose level ≥11.1 mmol/L or glycated hemoglobin (HbA1c)"
+        }
+      ],
+      "圈住的数": "118381/502401",
+      "出处": "糖尿病步数论文_更正前.pdf 第 1 页：“of the 502,401 UK biobank participants, 118,381 had T2D at baseline”；糖尿病步数论文_更正前.pdf 第 1 页：“participants with T2D at baseline were identified through an integration of multiple data sources: self-reported T2D, measured random glucose level ≥11.1 mmol/L or glycated hemoglobin (HbA1c)” | 参照：10.1371/journal.pone.0162388 (Table 2, Table 4, Testing); 10.1136/bmjdrc-2019-000765 (Table 1); https://biobank.ndph.ox.ac.uk/showcase/field.cgi?id=2443",
+      "算式": "118381 ÷ 502401 × 100% ≈ 23.56%，参照范围 [4.57, 5.04]%，依据为 下限 21,234/465,037=4.57%（bmjdrc-2019-000765 Table 1：白人 20,068+南亚裔 1,166，分母 457,935+7,102）；算法 T2D 23,843/502,665=4.74%（pone.0162388 Table 4 probable 20,570+possible 3,273，原文报 4.7%）；上限 25,336/502,665=5.04%（pone.0162388 Table 2 非妊娠医生诊断糖尿病，原文报 5.1%；含妊娠期为 26,408/502,665=5.25%）",
+      "结果": "不一致",
+      "可能的正当原因": [
+        "是参照上限的 4.7 倍，先查这一步是怎么筛人的",
+        "诊断口径更宽时比例会高一些。查到的最高一组是 8.21%（宽口径基线全类型糖尿病），但那是另一群人，只作背景，不能拿来下结论",
+        "超出给定范围仅提示复核，核对筛选条件、随访时间和分母"
+      ],
+      "建议": "复核原始数据和方法，差异本身不能说明原因。"
+    }
+  ],
+  "结论卡": [
+    {
+      "check_id": "K1",
+      "时间": "2026-12-19 01:46:08",
+      "circle_id": 1,
+      "顺着查到的": false,
+      "算法": "reconcile",
+      "数都在原文里": true,
+      "每个数指谁": "分母（总数）指在基线时有 T2D 且有加速度计数据的 22,309 人；剔除项依次是佩戴时间不足的 1,538 人、佩戴期间夏令时切换的 909 人、协变量信息缺失的 238 人；reported 指论文给出的主分析剩余人数 19,624。",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 1,
+          "原文": "of the 502,401 UK biobank participants, 118,381 had T2D at baseline, of whom 22,309 had accelerometry data. After excluding those who had insufficient wear time (n = 1538), daylight saving time shifts during wear period (n = 909), and missing information on covariates (n = 238), 19,624 participants with T2D were left in the main analysis"
+        }
+      ],
+      "圈住的数": "19624",
+      "出处": "糖尿病步数论文_更正前.pdf 第 1 页：“of the 502,401 UK biobank participants, 118,381 had T2D at baseline, of whom 22,309 had accelerometry data. After excluding those who had insufficient wear time (n = 1538), daylight saving time shifts during wear period (n = 909), and missing information on covariates (n = 238), 19,624 participants with T2D were left in the main analysis”",
+      "算式": "22309 − 1538 − 909 − 238 = 19624",
+      "结果": "吻合",
+      "可能的正当原因": [],
+      "建议": "在当前输入和精度下相符，仍需确认来源及方法。",
+      "解读": "从 22,309 名有手环数据的 T2D 患者里，依次扣掉佩戴时间不足、夏令时切换、协变量缺失这三批人，剩下 19,624，和论文写的一致。算得对，不代表前面选对了人，我再顺带查一下这群人最初是从多大的数据库里挑出来的。"
+    },
+    {
+      "check_id": "K3",
+      "时间": "2026-12-19 01:47:06",
+      "circle_id": 1,
+      "顺着查到的": true,
+      "算法": "profile",
+      "数都在原文里": true,
+      "每个数指谁": "分子 118,381 指基线时按自报、随机血糖、HbA1c 多来源整合识别出的 2 型糖尿病患者人数；分母 502,401 指 UK Biobank 基线入组总人数；参照值 ukb_prevalence_baseline_t2d 是 2006–2010 年 UK Biobank 基线入组人群、以自我报告医生诊断或 Eastwood 算法判定的 T2D 患病率。",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 1,
+          "原文": "of the 502,401 UK biobank participants, 118,381 had T2D at baseline"
+        },
+        {
+          "页": 1,
+          "原文": "participants with T2D at baseline were identified through an integration of multiple data sources: self-reported T2D, measured random glucose level ≥11.1 mmol/L or glycated hemoglobin (HbA1c)"
+        }
+      ],
+      "圈住的数": "118381/502401",
+      "出处": "糖尿病步数论文_更正前.pdf 第 1 页：“of the 502,401 UK biobank participants, 118,381 had T2D at baseline”；糖尿病步数论文_更正前.pdf 第 1 页：“participants with T2D at baseline were identified through an integration of multiple data sources: self-reported T2D, measured random glucose level ≥11.1 mmol/L or glycated hemoglobin (HbA1c)” | 参照：10.1371/journal.pone.0162388 (Table 2, Table 4, Testing); 10.1136/bmjdrc-2019-000765 (Table 1); https://biobank.ndph.ox.ac.uk/showcase/field.cgi?id=2443",
+      "算式": "118381 ÷ 502401 × 100% ≈ 23.56%，参照范围 [4.57, 5.04]%，依据为 下限 21,234/465,037=4.57%（bmjdrc-2019-000765 Table 1：白人 20,068+南亚裔 1,166，分母 457,935+7,102）；算法 T2D 23,843/502,665=4.74%（pone.0162388 Table 4 probable 20,570+possible 3,273，原文报 4.7%）；上限 25,336/502,665=5.04%（pone.0162388 Table 2 非妊娠医生诊断糖尿病，原文报 5.1%；含妊娠期为 26,408/502,665=5.25%）",
+      "结果": "不一致",
+      "可能的正当原因": [
+        "是参照上限的 4.7 倍，先查这一步是怎么筛人的",
+        "诊断口径更宽时比例会高一些。查到的最高一组是 8.21%（宽口径基线全类型糖尿病），但那是另一群人，只作背景，不能拿来下结论",
+        "超出给定范围仅提示复核，核对筛选条件、随访时间和分母"
+      ],
+      "建议": "复核原始数据和方法，差异本身不能说明原因。",
+      "解读": "往上查发现，论文说这 118,381 名 T2D 患者是从 502,401 人里识别出来的，占约 23.6%，而同库基线 T2D 患病率的参照范围只有 4.57%–5.04%，明显对不上。可能是选人口径不同，需要向作者确认。"
+    }
+  ]
+}
