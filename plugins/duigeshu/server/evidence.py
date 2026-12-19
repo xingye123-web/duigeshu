@@ -22,9 +22,14 @@ BANNED = ('造假', '学术不端', '打假', '伪造', '抄袭', '欺诈', '作
           '撒谎', '说谎', '谎', '作弊', '诚信')
 
 
+def join_groups(text):
+    """1 200 中间是窄空格时，是一千二百。NFKC 会把窄空格变成普通空格，要赶在它前面换成逗号。"""
+    return re.sub(r'(?<=\d)[%s](?=\d{3}(?!\d))' % THIN, ',', text)
+
+
 def plain(text):
     """全角、连字写法统一；上标前面加 ^，免得 10⁻³ 变成 10-3、脚注 624² 变成 6242。"""
-    return unicodedata.normalize('NFKC', SUPER.sub(lambda m: '^' + m.group(), text))
+    return unicodedata.normalize('NFKC', SUPER.sub(lambda m: '^' + m.group(), join_groups(text)))
 
 
 def canon(s):
@@ -68,7 +73,8 @@ def numbers(text):
         if m.start() < skip:                      # 指数部分不单独算一个数
             continue
         before = text[:m.start()].rstrip()
-        sign = before[-1:] in tuple('−–-') and not re.search(r'[\w%)]\s*$', before[:-1])
+        # 前面是字母、数字，横线是连字号或减号；前面是汉字（“变化率为−20%”），横线是负号。
+        sign = before[-1:] in tuple('−–-') and not re.search(r'(?:[^\W\u3400-\u9fff]|[%)])\s*$', before[:-1])
         if sign:
             before = before[:-1].rstrip()
         op = OPS.get(before[-1:], '')
@@ -109,6 +115,15 @@ class Paper:
             # 引文正好停在负号后面或指数前面时，也补全。
             if a > 0 and page[a].isdigit() and page[a-1] in MINUS:
                 a -= 1
+            # 引文从“p<0.001”的 0.001 开始时，把前面的大于、小于号也带上。
+            if page[a].isdigit() or page[a] in MINUS + '.':
+                k = a
+                while k > 0 and page[k-1].isspace():
+                    k -= 1
+                if k > 0 and page[k-1] in '<>≤≥＜＞=＝':
+                    a = k - 1
+                    if a > 0 and page[a] in '=＝' and page[a-1] in '<>＜＞':
+                        a -= 1
             tail = EXP.match(plain(page[b:b+20]))
             return n, page[a:b] + (tail.group() if tail else '')
         return None
@@ -156,7 +171,7 @@ def verify(paper, quotes, values):
         pool += numbers(hit[1])
     missing = []
     for raw in values:
-        text = unicodedata.normalize('NFKC', str(raw)).strip()
+        text = unicodedata.normalize('NFKC', join_groups(str(raw))).strip()
         m = re.match(r'^\s*p?\s*(<=|>=|[<>=≤≥])?\s*', text, re.I)
         op = OPS.get(m.group(1) or '', m.group(1) or '').replace('=', '') if m.group(1) in (None, '=') else OPS.get(m.group(1), m.group(1))
         v = canon(text[m.end():].rstrip('% '))

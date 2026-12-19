@@ -61,7 +61,11 @@ def reconcile(c):
     left = n-sum(excluded)
     require(left >= 0 and c.get('disjoint', True) is True, '请先确认剔除项互斥且无重复计数')
     eq = ' − '.join(map(str, [n]+excluded)) + f' = {left}'
-    return (OK if left == y else BAD), eq, []
+    if left == y:
+        return OK, eq, []
+    if 'disjoint' not in c and left < y <= n - max(excluded, default=0):
+        return BAD, eq, ['如果同一个人占了几条剔除原因，剩下的人会更多；请确认这几项有没有重叠']
+    return BAD, eq, []
 
 
 def ratio(c):
@@ -80,7 +84,8 @@ def percentage(c):
         return OK, eq, []
     if not text.endswith('%') and report <= 1 and matches(value/100, report):
         return NA, eq, ['可能是小数写法']
-    if value.quantize(unit(report), rounding=ROUND_HALF_EVEN) == report:
+    if value.quantize(unit(report), rounding=ROUND_HALF_EVEN) == report or (
+            not text.endswith('%') and report <= 1 and (value/100).quantize(unit(report), rounding=ROUND_HALF_EVEN) == report):
         return NA, eq, ['取舍边界，半偶舍入可解释']
     return BAD, eq, []
 
@@ -138,6 +143,13 @@ def errorbar(c):
         return OK, eq+'，相符项为'+compatible[0], []
     if any(abs(v-y)==unit(y)/2 for v in choices.values()):
         return NA, eq, ['取舍边界，需核实舍入规则']
+    # 原始值带小数，多半也是舍入过的。每个值最多差 h，SD 最多差 h√(n/(n−1))，平均绝对偏差最多差 h。整数可能是计数，不放宽。
+    h = max(unit(v) for v in xs)/2 if any(v.as_tuple().exponent < 0 for v in xs) else D(0)
+    ds = h*(D(n)/(n-1)).sqrt()
+    slack = {'样本标准差 SD':ds, '标准误 SE':ds/D(n).sqrt(), '95% 置信区间半宽':k*ds/D(n).sqrt(), '平均绝对偏差':h}
+    near = [name for name, v in choices.items() if h and abs(v-y) <= slack[name]+unit(y)/2]
+    if near:
+        return NA, eq, ['原始值按末位舍入估计，可以解释：'+'、'.join(near)+'。请用未舍入的数据再算']
     return BAD, eq, ['可能使用其他置信水平、总体标准差或不同重复单位']
 
 
@@ -276,6 +288,10 @@ def onesample(c):
            for a in (d_span, span(-d0))
            for b in (t_as_d, tuple(-x for x in reversed(t_as_d)))):
         return NA, eq, ['绝对值可相符，请核实减法方向及是否只报大小']
+    if ref.as_tuple().exponent < 0:
+        wide = quotient_bounds([m-r for m in span(mean) for r in span(ref)], span(sd))
+        if overlaps(wide, d_span, t_as_d):
+            return NA, eq, ['参照值如果也舍入过，可以解释，请查它的未舍入数据']
     issues = []
     if not overlaps(bounds, t_as_d):
         issues.append('所报 t 超出重算范围')

@@ -570,6 +570,35 @@ class Plugin(unittest.TestCase):
         self.assertEqual((have, hit, d['missing']), (5301, 606, 563))
         self.assertEqual((round(100 * hit / have, 1), round(100 * (hit + d['missing']) / (have + d['missing']), 1)), (11.4, 19.9))
 
+    def test_review_false_alarms(self):
+        """队友 Y Codex 审出来的误报：读错负号、窄空格、漏掉小于号，都不能算核对过原文。"""
+        sys.path[:0] = [str(SERVER.parent), str(SERVER.parent / 'engine')]
+        from check import check
+        from evidence import Paper, verify
+
+        def ok(page, quotes, *values):
+            places, flags, missing = verify(Paper('x', '0', [page]), quotes, values)
+            return bool(places) and not flags and not missing
+        fall = '从100降至80，变化率为−20%。'
+        self.assertFalse(ok(fall, [fall], '100', '80', '20%'))
+        self.assertTrue(ok(fall, [fall], '100', '80', '-20%'))
+        self.assertTrue(ok('共有10−20人', ['共有10−20人'], '10', '20'))
+        thin = '12 of 1\u202f200 (1.0%)'
+        self.assertFalse(ok(thin, [thin], '12', '200', '1.0%'))
+        self.assertTrue(ok(thin, [thin], '12', '1200', '1.0%'))
+        self.assertTrue(ok(thin, [thin], '12', '1\u202f200', '1.0%'))
+        p = 't(10)=6.00, p < 0.001'
+        self.assertFalse(ok(p, ['t(10)=6.00', '0.001'], '6.00', '10', '0.001'))
+        self.assertTrue(ok(p, ['t(10)=6.00', '0.001'], '6.00', '10', 'p<0.001'))
+        for want, c in (('不一致', dict(kind='reconcile', total='100', excluded=['10', '15'], reported='80')),
+                        ('无法核验', dict(kind='errorbar', values=['1.0', '2.0', '3.0'], reported='0.96')),
+                        ('不一致', dict(kind='errorbar', values=['1.0', '2.0', '3.0'], reported='0.80')),
+                        ('无法核验', dict(kind='onesample', mean='1.50', sd='1.00', reference='1.0', n='100', reported_d='0.46', reported_t='4.60')),
+                        ('无法核验', dict(kind='percentage', part='1', total='8', reported='0.12'))):
+            out = check({**c, 'source': '合成', 'verified': True})
+            self.assertEqual(out['结果'], want, c)
+            self.assertTrue(out['可能的正当原因'], c)
+
     def test_search(self):
         self.assertEqual(self.call('search_paper', words='calibration')['结果'][0]['页'], 1)
         self.assertEqual(self.call('search_paper', words='不存在的词')['结果'], '论文里没有找到')

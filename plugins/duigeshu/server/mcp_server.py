@@ -20,7 +20,7 @@ from desk import Desk                                     # noqa: E402
 import others                                             # noqa: E402
 from evidence import canon, fake_quotes, group_counts, invented, numbers, other_pair, prevalence_issue, rude, verify   # noqa: E402
 
-VERSION = '0.6.6'
+VERSION = '0.6.7'
 DESK = Desk()
 KINDS = ['reconcile', 'percentage', 'pvalue', 'grim', 'errorbar', 'profile', 'onesample', 'change']
 NOT_FROM_PAPER = {'kind', 'quotes', 'circle_id', 'reference_id', 'test', 'tail', 'disjoint', 'weighted',
