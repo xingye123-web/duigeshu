@@ -1,0 +1,331 @@
+{
+  "工具": "对个数 0.6.2",
+  "生成时间": "2026-12-19 02:16:13",
+  "论文": "题集A.pdf",
+  "论文 SHA-256": "91307f3582b8e78eb03c604d20babfbe34fcf5fdd78a14472e930462ec2051ba",
+  "核对记录": [
+    {
+      "check_id": "K1",
+      "时间": "2026-12-19 02:04:47",
+      "circle_id": 1,
+      "顺着查到的": false,
+      "算法": "percentage",
+      "数都在原文里": true,
+      "每个数指谁": "分子是 UWorld Interpersonal-Specific 题集里 GPT-4o 选错的题目数 9，分母是该题集题目总数 11，圈里的是表中百分比 (90)",
+      "要求重读": true,
+      "引文全文": [
+        {
+          "页": 1,
+          "原文": "Table 2. Incorrectly answered questions per question set for which GPT-4o selected the incorrect answer most commonly chosen by human test takers. GPT-4o, n/N (%): UWorld All Social Sciences 6/13 (46), UWorld Interpersonal-Specific 9/11 (90), AMBOSS 1/2 (50), Orthobullets Ethics 6/7 (86), Orthobullets Legal 7/12 (58). Total: 37/60 (62%)."
+        }
+      ],
+      "圈住的数": "90",
+      "出处": "题集A.pdf 第 1 页：“Table 2. Incorrectly answered questions per question set for which GPT-4o selected the incorrect answer most commonly chosen by human test takers. GPT-4o, n/N (%): UWorld All Social Sciences 6/13 (46), UWorld Interpersonal-Specific 9/11 (90), AMBOSS 1/2 (50), Orthobullets Ethics 6/7 (86), Orthobullets Legal 7/12 (58). Total: 37/60 (62%).”",
+      "算式": "9 ÷ 11 × 100% = 81.8181818182%",
+      "结果": "无法核验",
+      "可能的正当原因": [
+        "初算没对上，还没有重读原文"
+      ],
+      "建议": "重读原文，确认每个数指的是谁，再算一次。"
+    },
+    {
+      "check_id": "K2",
+      "时间": "2026-12-19 02:04:59",
+      "circle_id": 1,
+      "顺着查到的": false,
+      "算法": "percentage",
+      "数都在原文里": true,
+      "每个数指谁": "分子是 UWorld Interpersonal-Specific 题集里 GPT-4o 选错的题目数 9，分母是该题集题目总数 11，圈里的是表中百分比 (90)",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 1,
+          "原文": "Table 2. Incorrectly answered questions per question set for which GPT-4o selected the incorrect answer most commonly chosen by human test takers. GPT-4o, n/N (%): UWorld All Social Sciences 6/13 (46), UWorld Interpersonal-Specific 9/11 (90), AMBOSS 1/2 (50), Orthobullets Ethics 6/7 (86), Orthobullets Legal 7/12 (58). Total: 37/60 (62%)."
+        }
+      ],
+      "圈住的数": "90",
+      "出处": "题集A.pdf 第 1 页：“Table 2. Incorrectly answered questions per question set for which GPT-4o selected the incorrect answer most commonly chosen by human test takers. GPT-4o, n/N (%): UWorld All Social Sciences 6/13 (46), UWorld Interpersonal-Specific 9/11 (90), AMBOSS 1/2 (50), Orthobullets Ethics 6/7 (86), Orthobullets Legal 7/12 (58). Total: 37/60 (62%).”",
+      "算式": "9 ÷ 11 × 100% = 81.8181818182%",
+      "结果": "不一致",
+      "可能的正当原因": [],
+      "建议": "复核原始数据和方法，差异本身不能说明原因。"
+    },
+    {
+      "check_id": "K3",
+      "时间": "2026-12-19 02:08:17",
+      "circle_id": 2,
+      "顺着查到的": false,
+      "算法": "pvalue",
+      "数都在原文里": true,
+      "每个数指谁": "圈里的是 leftmost column vs. rightmost column 这一对比的配对 t 检验 p 值，统计量 t=3.25，自由度 31，报告为 p<0.001",
+      "要求重读": true,
+      "引文全文": [
+        {
+          "页": 2,
+          "原文": "center vs. left-side and right-side locations: t(31) = 2.12, p = 0.04, d′ = 0.37; leftmost column vs. rightmost column: t(31) = 3.25, p < 0.001, d′ = 0.57; all other p > 0.05; paired t-tests, Fig. 2C."
+        }
+      ],
+      "圈住的数": "p<0.001",
+      "出处": "题集A.pdf 第 2 页：“center vs. left-side and right-side locations: t(31) = 2.12, p = 0.04, d′ = 0.37; leftmost column vs. rightmost column: t(31) = 3.25, p < 0.001, d′ = 0.57; all other p > 0.05; paired t-tests, Fig. 2C.”",
+      "算式": "t=3.25，df=['31']，two-sided，按分布重算 p≈0.00277816739336",
+      "结果": "无法核验",
+      "可能的正当原因": [
+        "初算没对上，还没有重读原文"
+      ],
+      "建议": "重读原文，确认每个数指的是谁，再算一次。"
+    },
+    {
+      "check_id": "K4",
+      "时间": "2026-12-19 02:08:33",
+      "circle_id": 2,
+      "顺着查到的": false,
+      "算法": "pvalue",
+      "数都在原文里": true,
+      "每个数指谁": "圈里的是 leftmost column vs. rightmost column 这一对比的配对 t 检验 p 值，统计量 t=3.25，自由度 31，报告为 p<0.001",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 2,
+          "原文": "center vs. left-side and right-side locations: t(31) = 2.12, p = 0.04, d′ = 0.37; leftmost column vs. rightmost column: t(31) = 3.25, p < 0.001, d′ = 0.57; all other p > 0.05; paired t-tests, Fig. 2C."
+        }
+      ],
+      "圈住的数": "p<0.001",
+      "出处": "题集A.pdf 第 2 页：“center vs. left-side and right-side locations: t(31) = 2.12, p = 0.04, d′ = 0.37; leftmost column vs. rightmost column: t(31) = 3.25, p < 0.001, d′ = 0.57; all other p > 0.05; paired t-tests, Fig. 2C.”",
+      "算式": "t=3.25，df=['31']，two-sided，按分布重算 p≈0.00277816739336",
+      "结果": "不一致",
+      "可能的正当原因": [],
+      "建议": "复核原始数据和方法，差异本身不能说明原因。"
+    },
+    {
+      "check_id": "K5",
+      "时间": "2026-12-19 02:13:01",
+      "circle_id": 3,
+      "顺着查到的": false,
+      "算法": "percentage",
+      "数都在原文里": true,
+      "每个数指谁": "分子是高收入（PIR≥4）人群中 Living with partner 的人数 277，分母是该人群总人数 2637，圈里的是表中百分比 5.80%",
+      "要求重读": true,
+      "引文全文": [
+        {
+          "页": 3,
+          "原文": "e 1. Basic characteristics of participants. High income (PIR ≥ 4, n = 2,637). Marital status, n (%): Married 1,881 (71.33%), Widowed 125 (4.74%), Divorced 195 (7.39%), Separated 296 (11.22%), Never married 296 (11.22%), Living with partner 277 (5.80%)."
+        }
+      ],
+      "圈住的数": "5.80",
+      "出处": "题集A.pdf 第 3 页：“e 1. Basic characteristics of participants. High income (PIR ≥ 4, n = 2,637). Marital status, n (%): Married 1,881 (71.33%), Widowed 125 (4.74%), Divorced 195 (7.39%), Separated 296 (11.22%), Never married 296 (11.22%), Living with partner 277 (5.80%).”",
+      "算式": "277 ÷ 2637 × 100% = 10.5043610163%",
+      "结果": "无法核验",
+      "可能的正当原因": [
+        "初算没对上，还没有重读原文"
+      ],
+      "建议": "重读原文，确认每个数指的是谁，再算一次。"
+    },
+    {
+      "check_id": "K6",
+      "时间": "2026-12-19 02:13:10",
+      "circle_id": 3,
+      "顺着查到的": false,
+      "算法": "percentage",
+      "数都在原文里": true,
+      "每个数指谁": "分子是高收入（PIR≥4）人群中 Living with partner 的人数 277，分母是该人群总人数 2637，圈里的是表中百分比 5.80%",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 3,
+          "原文": "e 1. Basic characteristics of participants. High income (PIR ≥ 4, n = 2,637). Marital status, n (%): Married 1,881 (71.33%), Widowed 125 (4.74%), Divorced 195 (7.39%), Separated 296 (11.22%), Never married 296 (11.22%), Living with partner 277 (5.80%)."
+        }
+      ],
+      "圈住的数": "5.80",
+      "出处": "题集A.pdf 第 3 页：“e 1. Basic characteristics of participants. High income (PIR ≥ 4, n = 2,637). Marital status, n (%): Married 1,881 (71.33%), Widowed 125 (4.74%), Divorced 195 (7.39%), Separated 296 (11.22%), Never married 296 (11.22%), Living with partner 277 (5.80%).”",
+      "算式": "277 ÷ 2637 × 100% = 10.5043610163%",
+      "结果": "不一致",
+      "可能的正当原因": [],
+      "建议": "复核原始数据和方法，差异本身不能说明原因。"
+    },
+    {
+      "check_id": "K7",
+      "时间": "2026-12-19 02:14:01",
+      "circle_id": 4,
+      "顺着查到的": false,
+      "算法": "reconcile",
+      "数都在原文里": false,
+      "每个数指谁": "总数是 234 例 PD-D，剔除 17（不符合纳入标准）+23（排除标准）+4（中途退出），圈里的是最后纳入的 190 例",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 4,
+          "原文": "sion (PD-D) admitted to our hospital from January 2022 to December 2024, of which 17 cases did not meet the inclusion criteria, 23 cases were excluded by the exclusion criteria, and 4 cases withdrew halfway, and finally 190 cases of PD-D were included."
+        }
+      ],
+      "圈住的数": "190",
+      "出处": "题集A.pdf 第 4 页：“sion (PD-D) admitted to our hospital from January 2022 to December 2024, of which 17 cases did not meet the inclusion criteria, 23 cases were excluded by the exclusion criteria, and 4 cases withdrew halfway, and finally 190 cases of PD-D were included.”",
+      "算式": "234 − 17 − 23 − 4 = 190",
+      "结果": "无法核验",
+      "可能的正当原因": [
+        "算得通，但这些数不在引文里：234"
+      ],
+      "建议": "补充证据或确认口径后再核验。"
+    },
+    {
+      "check_id": "K8",
+      "时间": "2026-12-19 02:14:18",
+      "circle_id": 4,
+      "顺着查到的": false,
+      "算法": "reconcile",
+      "数都在原文里": true,
+      "每个数指谁": "总数是 234 例 PD-D，剔除 17（不符合纳入标准）+23（排除标准）+4（中途退出），圈里的是最后纳入的 190 例",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 4,
+          "原文": "We prospectively analyzed 234 cases of Parkinson’s disease with depression (PD-D) admitted to our hospital from January 2022 to December 2024, of which 17 cases did not meet the inclusion criteria, 23 cases were excluded by the exclusion criteria, and 4 cases withdrew halfway, and finally 190 cases of PD-D were included."
+        }
+      ],
+      "圈住的数": "190",
+      "出处": "题集A.pdf 第 4 页：“We prospectively analyzed 234 cases of Parkinson’s disease with depression (PD-D) admitted to our hospital from January 2022 to December 2024, of which 17 cases did not meet the inclusion criteria, 23 cases were excluded by the exclusion criteria, and 4 cases withdrew halfway, and finally 190 cases of PD-D were included.”",
+      "算式": "234 − 17 − 23 − 4 = 190",
+      "结果": "吻合",
+      "可能的正当原因": [],
+      "建议": "在当前输入和精度下相符，仍需确认来源及方法。"
+    },
+    {
+      "check_id": "K9",
+      "时间": "2026-12-19 02:15:21",
+      "circle_id": 5,
+      "顺着查到的": false,
+      "算法": "pvalue",
+      "数都在原文里": true,
+      "每个数指谁": "圈里的是 cue type 效应的单因素重复测量方差分析的 p 值，F(2,35)=27.37，报告为 p<0.001",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 5,
+          "原文": "A one-way repeated-measures analysis of variance (ANOVA) was conducted on the threshold estimates to compare the effect of cue type in valid, invalid, and neutral cueing conditions. There was a significant effect of cue type, F(2, 35) = 27.37, p < 0.001, η2 = 0.439."
+        }
+      ],
+      "圈住的数": "p<0.001",
+      "出处": "题集A.pdf 第 5 页：“A one-way repeated-measures analysis of variance (ANOVA) was conducted on the threshold estimates to compare the effect of cue type in valid, invalid, and neutral cueing conditions. There was a significant effect of cue type, F(2, 35) = 27.37, p < 0.001, η2 = 0.439.”",
+      "算式": "F=27.37，df=['2', '35']，greater，按分布重算 p≈6.98127322383e-08",
+      "结果": "吻合",
+      "可能的正当原因": [],
+      "建议": "在当前输入和精度下相符，仍需确认来源及方法。"
+    }
+  ],
+  "结论卡": [
+    {
+      "check_id": "K2",
+      "时间": "2026-12-19 02:04:59",
+      "circle_id": 1,
+      "顺着查到的": false,
+      "算法": "percentage",
+      "数都在原文里": true,
+      "每个数指谁": "分子是 UWorld Interpersonal-Specific 题集里 GPT-4o 选错的题目数 9，分母是该题集题目总数 11，圈里的是表中百分比 (90)",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 1,
+          "原文": "Table 2. Incorrectly answered questions per question set for which GPT-4o selected the incorrect answer most commonly chosen by human test takers. GPT-4o, n/N (%): UWorld All Social Sciences 6/13 (46), UWorld Interpersonal-Specific 9/11 (90), AMBOSS 1/2 (50), Orthobullets Ethics 6/7 (86), Orthobullets Legal 7/12 (58). Total: 37/60 (62%)."
+        }
+      ],
+      "圈住的数": "90",
+      "出处": "题集A.pdf 第 1 页：“Table 2. Incorrectly answered questions per question set for which GPT-4o selected the incorrect answer most commonly chosen by human test takers. GPT-4o, n/N (%): UWorld All Social Sciences 6/13 (46), UWorld Interpersonal-Specific 9/11 (90), AMBOSS 1/2 (50), Orthobullets Ethics 6/7 (86), Orthobullets Legal 7/12 (58). Total: 37/60 (62%).”",
+      "算式": "9 ÷ 11 × 100% = 81.8181818182%",
+      "结果": "不一致",
+      "可能的正当原因": [],
+      "建议": "复核原始数据和方法，差异本身不能说明原因。",
+      "解读": "9÷11=81.8%，和圈里的 90% 对不上。可能是原文的数字或题量统计有出入，建议向作者或原始数据确认。"
+    },
+    {
+      "check_id": "K4",
+      "时间": "2026-12-19 02:08:33",
+      "circle_id": 2,
+      "顺着查到的": false,
+      "算法": "pvalue",
+      "数都在原文里": true,
+      "每个数指谁": "圈里的是 leftmost column vs. rightmost column 这一对比的配对 t 检验 p 值，统计量 t=3.25，自由度 31，报告为 p<0.001",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 2,
+          "原文": "center vs. left-side and right-side locations: t(31) = 2.12, p = 0.04, d′ = 0.37; leftmost column vs. rightmost column: t(31) = 3.25, p < 0.001, d′ = 0.57; all other p > 0.05; paired t-tests, Fig. 2C."
+        }
+      ],
+      "圈住的数": "p<0.001",
+      "出处": "题集A.pdf 第 2 页：“center vs. left-side and right-side locations: t(31) = 2.12, p = 0.04, d′ = 0.37; leftmost column vs. rightmost column: t(31) = 3.25, p < 0.001, d′ = 0.57; all other p > 0.05; paired t-tests, Fig. 2C.”",
+      "算式": "t=3.25，df=['31']，two-sided，按分布重算 p≈0.00277816739336",
+      "结果": "不一致",
+      "可能的正当原因": [],
+      "建议": "复核原始数据和方法，差异本身不能说明原因。",
+      "解读": "按 t(31)=3.25、双侧配对 t 检验重算，p≈0.0028，和圈里的“p<0.001”对不上。可能是检验方式或原始数据有出入，建议复核原始数据和方法。"
+    },
+    {
+      "check_id": "K6",
+      "时间": "2026-12-19 02:13:10",
+      "circle_id": 3,
+      "顺着查到的": false,
+      "算法": "percentage",
+      "数都在原文里": true,
+      "每个数指谁": "分子是高收入（PIR≥4）人群中 Living with partner 的人数 277，分母是该人群总人数 2637，圈里的是表中百分比 5.80%",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 3,
+          "原文": "e 1. Basic characteristics of participants. High income (PIR ≥ 4, n = 2,637). Marital status, n (%): Married 1,881 (71.33%), Widowed 125 (4.74%), Divorced 195 (7.39%), Separated 296 (11.22%), Never married 296 (11.22%), Living with partner 277 (5.80%)."
+        }
+      ],
+      "圈住的数": "5.80",
+      "出处": "题集A.pdf 第 3 页：“e 1. Basic characteristics of participants. High income (PIR ≥ 4, n = 2,637). Marital status, n (%): Married 1,881 (71.33%), Widowed 125 (4.74%), Divorced 195 (7.39%), Separated 296 (11.22%), Never married 296 (11.22%), Living with partner 277 (5.80%).”",
+      "算式": "277 ÷ 2637 × 100% = 10.5043610163%",
+      "结果": "不一致",
+      "可能的正当原因": [],
+      "建议": "复核原始数据和方法，差异本身不能说明原因。",
+      "解读": "277÷2637=10.50%，和圈里的 5.80% 对不上。可能是人数或百分比统计有出入，建议复核原始数据。"
+    },
+    {
+      "check_id": "K8",
+      "时间": "2026-12-19 02:14:18",
+      "circle_id": 4,
+      "顺着查到的": false,
+      "算法": "reconcile",
+      "数都在原文里": true,
+      "每个数指谁": "总数是 234 例 PD-D，剔除 17（不符合纳入标准）+23（排除标准）+4（中途退出），圈里的是最后纳入的 190 例",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 4,
+          "原文": "We prospectively analyzed 234 cases of Parkinson’s disease with depression (PD-D) admitted to our hospital from January 2022 to December 2024, of which 17 cases did not meet the inclusion criteria, 23 cases were excluded by the exclusion criteria, and 4 cases withdrew halfway, and finally 190 cases of PD-D were included."
+        }
+      ],
+      "圈住的数": "190",
+      "出处": "题集A.pdf 第 4 页：“We prospectively analyzed 234 cases of Parkinson’s disease with depression (PD-D) admitted to our hospital from January 2022 to December 2024, of which 17 cases did not meet the inclusion criteria, 23 cases were excluded by the exclusion criteria, and 4 cases withdrew halfway, and finally 190 cases of PD-D were included.”",
+      "算式": "234 − 17 − 23 − 4 = 190",
+      "结果": "吻合",
+      "可能的正当原因": [],
+      "建议": "在当前输入和精度下相符，仍需确认来源及方法。",
+      "解读": "234 减去 17、23、4，正好等于 190，和圈里的数吻合。算得对，不等于前面选对了人。"
+    },
+    {
+      "check_id": "K9",
+      "时间": "2026-12-19 02:15:21",
+      "circle_id": 5,
+      "顺着查到的": false,
+      "算法": "pvalue",
+      "数都在原文里": true,
+      "每个数指谁": "圈里的是 cue type 效应的单因素重复测量方差分析的 p 值，F(2,35)=27.37，报告为 p<0.001",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 5,
+          "原文": "A one-way repeated-measures analysis of variance (ANOVA) was conducted on the threshold estimates to compare the effect of cue type in valid, invalid, and neutral cueing conditions. There was a significant effect of cue type, F(2, 35) = 27.37, p < 0.001, η2 = 0.439."
+        }
+      ],
+      "圈住的数": "p<0.001",
+      "出处": "题集A.pdf 第 5 页：“A one-way repeated-measures analysis of variance (ANOVA) was conducted on the threshold estimates to compare the effect of cue type in valid, invalid, and neutral cueing conditions. There was a significant effect of cue type, F(2, 35) = 27.37, p < 0.001, η2 = 0.439.”",
+      "算式": "F=27.37，df=['2', '35']，greater，按分布重算 p≈6.98127322383e-08",
+      "结果": "吻合",
+      "可能的正当原因": [],
+      "建议": "在当前输入和精度下相符，仍需确认来源及方法。",
+      "解读": "按 F(2,35)=27.37 的方差分析重算，p≈7.0×10⁻⁸，确实小于 0.001，和圈里的数吻合。算得对，不等于数据来源没有问题。"
+    }
+  ]
+}

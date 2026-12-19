@@ -1,0 +1,245 @@
+{
+  "工具": "对个数 0.6.2",
+  "生成时间": "2026-12-19 02:11:37",
+  "论文": "题集B.pdf",
+  "论文 SHA-256": "338292bc5ec2e351474b9e3428aaa2ac24e9937609505d91266f1f5372841761",
+  "核对记录": [
+    {
+      "check_id": "K1",
+      "时间": "2026-12-19 02:05:04",
+      "circle_id": 1,
+      "顺着查到的": false,
+      "算法": "reconcile",
+      "数都在原文里": false,
+      "每个数指谁": "总数是全部纳入研究的 101 名患者；剔除的是复发信息缺失、未计入 Relapse 这一行统计的 2 人；88 是报告中 Relapse=No 的患者人数。",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 1,
+          "原文": "A total of 101 patients were included in this study. Descriptive statistics of patient and tumor characteristics are shown in Table 1. Relapse, n (%): Yes 11 (11.1%), No 88 (88.9%)."
+        }
+      ],
+      "圈住的数": "88",
+      "出处": "题集B.pdf 第 1 页：“A total of 101 patients were included in this study. Descriptive statistics of patient and tumor characteristics are shown in Table 1. Relapse, n (%): Yes 11 (11.1%), No 88 (88.9%).”",
+      "算式": "101 − 2 = 99",
+      "结果": "无法核验",
+      "可能的正当原因": [
+        "这些数不在引文里，请补上出处：2",
+        "先对照原文复核指数、负号和列名，再确认是否不一致"
+      ],
+      "建议": "补充证据或确认口径后再核验。"
+    },
+    {
+      "check_id": "K2",
+      "时间": "2026-12-19 02:06:40",
+      "circle_id": 2,
+      "顺着查到的": false,
+      "算法": "percentage",
+      "数都在原文里": true,
+      "每个数指谁": "42.9% 是 S1 组 Cognitive disorder = Yes 的患者比例；分子是 S1 组 Yes 的 18 人，分母是 S1 组总人数 39。",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 2,
+          "原文": "Subtype Control (N = 100), S1 (N = 39), S2 (N = 53), S3 (N = 56). Cognitive disorder, No. (%): No: Control 95 (95.0%), S1 24 (57.1%), S2 39 (78.0%), S3 44 (78.6%); Yes: Control 5 (5.00%), S1 18 (42.9%), S2 11 (22.0%), S3 12 (21.4%)."
+        }
+      ],
+      "圈住的数": "42.9%",
+      "出处": "题集B.pdf 第 2 页：“Subtype Control (N = 100), S1 (N = 39), S2 (N = 53), S3 (N = 56). Cognitive disorder, No. (%): No: Control 95 (95.0%), S1 24 (57.1%), S2 39 (78.0%), S3 44 (78.6%); Yes: Control 5 (5.00%), S1 18 (42.9%), S2 11 (22.0%), S3 12 (21.4%).”",
+      "算式": "18 ÷ 39 × 100% = 46.1538461538%",
+      "结果": "无法核验",
+      "可能的正当原因": [
+        "附近原文里的 3 ÷ 7 正好得到这个比例，可能是我挑错了分子或分母"
+      ],
+      "建议": "先确认这个比例说的是哪一群人。"
+    },
+    {
+      "check_id": "K3",
+      "时间": "2026-12-19 02:08:06",
+      "circle_id": 3,
+      "顺着查到的": false,
+      "算法": "percentage",
+      "数都在原文里": true,
+      "每个数指谁": "66.8% 是男性占全部参与者的比例；分子是男性 263 人，分母是总人数 394。",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 3,
+          "原文": "Participant characteristics (N = 394). Overall Number: 394; Male: 263 (66.8%), Female: 131 (33.2%)."
+        }
+      ],
+      "圈住的数": "66.8%",
+      "出处": "题集B.pdf 第 3 页：“Participant characteristics (N = 394). Overall Number: 394; Male: 263 (66.8%), Female: 131 (33.2%).”",
+      "算式": "263 ÷ 394 × 100% = 66.7512690355%",
+      "结果": "吻合",
+      "可能的正当原因": [],
+      "建议": "在当前输入和精度下相符，仍需确认来源及方法。"
+    },
+    {
+      "check_id": "K4",
+      "时间": "2026-12-19 02:09:24",
+      "circle_id": 4,
+      "顺着查到的": false,
+      "算法": "pvalue",
+      "数都在原文里": true,
+      "每个数指谁": "0.635 是恐惧情绪在两组间独立样本 t 检验的 p 值；统计量 t = 0.477，自由度 70，原文未说明单侧，按双侧计算。",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 4,
+          "原文": "No significant differences were observed between the two groups in terms of fearful emotion (t(70) = 0.477, p = 0.635, d = 0.112) or unpleasant emotion (t(70) = −0.691, p = 0.492, d = −0.163)."
+        }
+      ],
+      "圈住的数": "0.635",
+      "出处": "题集B.pdf 第 4 页：“No significant differences were observed between the two groups in terms of fearful emotion (t(70) = 0.477, p = 0.635, d = 0.112) or unpleasant emotion (t(70) = −0.691, p = 0.492, d = −0.163).”",
+      "算式": "t=0.477，df=['70']，two-sided，按分布重算 p≈0.634847962145",
+      "结果": "吻合",
+      "可能的正当原因": [],
+      "建议": "在当前输入和精度下相符，仍需确认来源及方法。"
+    },
+    {
+      "check_id": "K5",
+      "时间": "2026-12-19 02:11:16",
+      "circle_id": 5,
+      "顺着查到的": false,
+      "算法": "reconcile",
+      "数都在原文里": true,
+      "每个数指谁": "1131 是存在异常椎体（相邻椎体 T 值相差 1.0）的参与者人数；总数 2767，另两类分别是无排除椎体的 1080 人和骨折椎体的 556 人。",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 5,
+          "原文": "Dual-energy X-ray absorptiometry images of 2767 participants, including 1080 without excluded vertebrae, 556 with fractured vertebrae, and 1131 with abnormal vertebrae showing a 1.0 T-score difference compared to the adjacent vertebrae, were retrospectively reviewed."
+        }
+      ],
+      "圈住的数": "1131",
+      "出处": "题集B.pdf 第 5 页：“Dual-energy X-ray absorptiometry images of 2767 participants, including 1080 without excluded vertebrae, 556 with fractured vertebrae, and 1131 with abnormal vertebrae showing a 1.0 T-score difference compared to the adjacent vertebrae, were retrospectively reviewed.”",
+      "算式": "2767 − 1080 − 556 = 1131",
+      "结果": "吻合",
+      "可能的正当原因": [],
+      "建议": "在当前输入和精度下相符，仍需确认来源及方法。"
+    }
+  ],
+  "结论卡": [
+    {
+      "check_id": "K1",
+      "时间": "2026-12-19 02:05:04",
+      "circle_id": 1,
+      "顺着查到的": false,
+      "算法": "reconcile",
+      "数都在原文里": false,
+      "每个数指谁": "总数是全部纳入研究的 101 名患者；剔除的是复发信息缺失、未计入 Relapse 这一行统计的 2 人；88 是报告中 Relapse=No 的患者人数。",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 1,
+          "原文": "A total of 101 patients were included in this study. Descriptive statistics of patient and tumor characteristics are shown in Table 1. Relapse, n (%): Yes 11 (11.1%), No 88 (88.9%)."
+        }
+      ],
+      "圈住的数": "88",
+      "出处": "题集B.pdf 第 1 页：“A total of 101 patients were included in this study. Descriptive statistics of patient and tumor characteristics are shown in Table 1. Relapse, n (%): Yes 11 (11.1%), No 88 (88.9%).”",
+      "算式": "101 − 2 = 99",
+      "结果": "无法核验",
+      "可能的正当原因": [
+        "这些数不在引文里，请补上出处：2",
+        "先对照原文复核指数、负号和列名，再确认是否不一致"
+      ],
+      "建议": "补充证据或确认口径后再核验。",
+      "解读": "88 和它旁边写的 88.9% 是自洽的；但按论文给出的总人数 101 算，11 和 88 加起来比总数少，论文没说明缺的这部分去哪了，所以这个数只能标注无法核验。"
+    },
+    {
+      "check_id": "K2",
+      "时间": "2026-12-19 02:06:40",
+      "circle_id": 2,
+      "顺着查到的": false,
+      "算法": "percentage",
+      "数都在原文里": true,
+      "每个数指谁": "42.9% 是 S1 组 Cognitive disorder = Yes 的患者比例；分子是 S1 组 Yes 的 18 人，分母是 S1 组总人数 39。",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 2,
+          "原文": "Subtype Control (N = 100), S1 (N = 39), S2 (N = 53), S3 (N = 56). Cognitive disorder, No. (%): No: Control 95 (95.0%), S1 24 (57.1%), S2 39 (78.0%), S3 44 (78.6%); Yes: Control 5 (5.00%), S1 18 (42.9%), S2 11 (22.0%), S3 12 (21.4%)."
+        }
+      ],
+      "圈住的数": "42.9%",
+      "出处": "题集B.pdf 第 2 页：“Subtype Control (N = 100), S1 (N = 39), S2 (N = 53), S3 (N = 56). Cognitive disorder, No. (%): No: Control 95 (95.0%), S1 24 (57.1%), S2 39 (78.0%), S3 44 (78.6%); Yes: Control 5 (5.00%), S1 18 (42.9%), S2 11 (22.0%), S3 12 (21.4%).”",
+      "算式": "18 ÷ 39 × 100% = 46.1538461538%",
+      "结果": "无法核验",
+      "可能的正当原因": [
+        "附近原文里的 3 ÷ 7 正好得到这个比例，可能是我挑错了分子或分母"
+      ],
+      "建议": "先确认这个比例说的是哪一群人。",
+      "解读": "按原文给出的 S1 组 18 人和总人数 39 算，结果是 46.15%，和圈住的 42.9% 对不上；论文没有写别的分母，所以这个比例无法核验，可能口径没交代清楚。"
+    },
+    {
+      "check_id": "K3",
+      "时间": "2026-12-19 02:08:06",
+      "circle_id": 3,
+      "顺着查到的": false,
+      "算法": "percentage",
+      "数都在原文里": true,
+      "每个数指谁": "66.8% 是男性占全部参与者的比例；分子是男性 263 人，分母是总人数 394。",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 3,
+          "原文": "Participant characteristics (N = 394). Overall Number: 394; Male: 263 (66.8%), Female: 131 (33.2%)."
+        }
+      ],
+      "圈住的数": "66.8%",
+      "出处": "题集B.pdf 第 3 页：“Participant characteristics (N = 394). Overall Number: 394; Male: 263 (66.8%), Female: 131 (33.2%).”",
+      "算式": "263 ÷ 394 × 100% = 66.7512690355%",
+      "结果": "吻合",
+      "可能的正当原因": [],
+      "建议": "在当前输入和精度下相符，仍需确认来源及方法。",
+      "解读": "263 ÷ 394 = 66.75%，四舍五入正好是 66.8%，和圈住的数对得上。算式对，但来源和方法仍需自行确认。"
+    },
+    {
+      "check_id": "K4",
+      "时间": "2026-12-19 02:09:24",
+      "circle_id": 4,
+      "顺着查到的": false,
+      "算法": "pvalue",
+      "数都在原文里": true,
+      "每个数指谁": "0.635 是恐惧情绪在两组间独立样本 t 检验的 p 值；统计量 t = 0.477，自由度 70，原文未说明单侧，按双侧计算。",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 4,
+          "原文": "No significant differences were observed between the two groups in terms of fearful emotion (t(70) = 0.477, p = 0.635, d = 0.112) or unpleasant emotion (t(70) = −0.691, p = 0.492, d = −0.163)."
+        }
+      ],
+      "圈住的数": "0.635",
+      "出处": "题集B.pdf 第 4 页：“No significant differences were observed between the two groups in terms of fearful emotion (t(70) = 0.477, p = 0.635, d = 0.112) or unpleasant emotion (t(70) = −0.691, p = 0.492, d = −0.163).”",
+      "算式": "t=0.477，df=['70']，two-sided，按分布重算 p≈0.634847962145",
+      "结果": "吻合",
+      "可能的正当原因": [],
+      "建议": "在当前输入和精度下相符，仍需确认来源及方法。",
+      "解读": "按 t=0.477、自由度 70、双侧重算，p≈0.6348，四舍五入正是 0.635，和圈住的数对得上。算式对，但检验前提和数据来源仍需自行确认。"
+    },
+    {
+      "check_id": "K5",
+      "时间": "2026-12-19 02:11:16",
+      "circle_id": 5,
+      "顺着查到的": false,
+      "算法": "reconcile",
+      "数都在原文里": true,
+      "每个数指谁": "1131 是存在异常椎体（相邻椎体 T 值相差 1.0）的参与者人数；总数 2767，另两类分别是无排除椎体的 1080 人和骨折椎体的 556 人。",
+      "要求重读": false,
+      "引文全文": [
+        {
+          "页": 5,
+          "原文": "Dual-energy X-ray absorptiometry images of 2767 participants, including 1080 without excluded vertebrae, 556 with fractured vertebrae, and 1131 with abnormal vertebrae showing a 1.0 T-score difference compared to the adjacent vertebrae, were retrospectively reviewed."
+        }
+      ],
+      "圈住的数": "1131",
+      "出处": "题集B.pdf 第 5 页：“Dual-energy X-ray absorptiometry images of 2767 participants, including 1080 without excluded vertebrae, 556 with fractured vertebrae, and 1131 with abnormal vertebrae showing a 1.0 T-score difference compared to the adjacent vertebrae, were retrospectively reviewed.”",
+      "算式": "2767 − 1080 − 556 = 1131",
+      "结果": "吻合",
+      "可能的正当原因": [],
+      "建议": "在当前输入和精度下相符，仍需确认来源及方法。",
+      "解读": "2767 − 1080 − 556 = 1131，和圈住的 1131 完全对得上。论文没有说明这批人是从更大数据库里挑出来的，所以没有合适的参照值再往下比。"
+    }
+  ]
+}

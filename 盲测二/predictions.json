@@ -1,0 +1,227 @@
+{
+ "BLIND-01": {
+  "check_id": "K2",
+  "时间": "2026-12-19 02:04:59",
+  "circle_id": 1,
+  "顺着查到的": false,
+  "算法": "percentage",
+  "数都在原文里": true,
+  "每个数指谁": "分子是 UWorld Interpersonal-Specific 题集里 GPT-4o 选错的题目数 9，分母是该题集题目总数 11，圈里的是表中百分比 (90)",
+  "要求重读": false,
+  "引文全文": [
+   {
+    "页": 1,
+    "原文": "Table 2. Incorrectly answered questions per question set for which GPT-4o selected the incorrect answer most commonly chosen by human test takers. GPT-4o, n/N (%): UWorld All Social Sciences 6/13 (46), UWorld Interpersonal-Specific 9/11 (90), AMBOSS 1/2 (50), Orthobullets Ethics 6/7 (86), Orthobullets Legal 7/12 (58). Total: 37/60 (62%)."
+   }
+  ],
+  "圈住的数": "90",
+  "出处": "题集A.pdf 第 1 页：“Table 2. Incorrectly answered questions per question set for which GPT-4o selected the incorrect answer most commonly chosen by human test takers. GPT-4o, n/N (%): UWorld All Social Sciences 6/13 (46), UWorld Interpersonal-Specific 9/11 (90), AMBOSS 1/2 (50), Orthobullets Ethics 6/7 (86), Orthobullets Legal 7/12 (58). Total: 37/60 (62%).”",
+  "算式": "9 ÷ 11 × 100% = 81.8181818182%",
+  "结果": "不一致",
+  "可能的正当原因": [],
+  "建议": "复核原始数据和方法，差异本身不能说明原因。"
+ },
+ "BLIND-02": {
+  "check_id": "K4",
+  "时间": "2026-12-19 02:08:33",
+  "circle_id": 2,
+  "顺着查到的": false,
+  "算法": "pvalue",
+  "数都在原文里": true,
+  "每个数指谁": "圈里的是 leftmost column vs. rightmost column 这一对比的配对 t 检验 p 值，统计量 t=3.25，自由度 31，报告为 p<0.001",
+  "要求重读": false,
+  "引文全文": [
+   {
+    "页": 2,
+    "原文": "center vs. left-side and right-side locations: t(31) = 2.12, p = 0.04, d′ = 0.37; leftmost column vs. rightmost column: t(31) = 3.25, p < 0.001, d′ = 0.57; all other p > 0.05; paired t-tests, Fig. 2C."
+   }
+  ],
+  "圈住的数": "p<0.001",
+  "出处": "题集A.pdf 第 2 页：“center vs. left-side and right-side locations: t(31) = 2.12, p = 0.04, d′ = 0.37; leftmost column vs. rightmost column: t(31) = 3.25, p < 0.001, d′ = 0.57; all other p > 0.05; paired t-tests, Fig. 2C.”",
+  "算式": "t=3.25，df=['31']，two-sided，按分布重算 p≈0.00277816739336",
+  "结果": "不一致",
+  "可能的正当原因": [],
+  "建议": "复核原始数据和方法，差异本身不能说明原因。"
+ },
+ "BLIND-03": {
+  "check_id": "K6",
+  "时间": "2026-12-19 02:13:10",
+  "circle_id": 3,
+  "顺着查到的": false,
+  "算法": "percentage",
+  "数都在原文里": true,
+  "每个数指谁": "分子是高收入（PIR≥4）人群中 Living with partner 的人数 277，分母是该人群总人数 2637，圈里的是表中百分比 5.80%",
+  "要求重读": false,
+  "引文全文": [
+   {
+    "页": 3,
+    "原文": "e 1. Basic characteristics of participants. High income (PIR ≥ 4, n = 2,637). Marital status, n (%): Married 1,881 (71.33%), Widowed 125 (4.74%), Divorced 195 (7.39%), Separated 296 (11.22%), Never married 296 (11.22%), Living with partner 277 (5.80%)."
+   }
+  ],
+  "圈住的数": "5.80",
+  "出处": "题集A.pdf 第 3 页：“e 1. Basic characteristics of participants. High income (PIR ≥ 4, n = 2,637). Marital status, n (%): Married 1,881 (71.33%), Widowed 125 (4.74%), Divorced 195 (7.39%), Separated 296 (11.22%), Never married 296 (11.22%), Living with partner 277 (5.80%).”",
+  "算式": "277 ÷ 2637 × 100% = 10.5043610163%",
+  "结果": "不一致",
+  "可能的正当原因": [],
+  "建议": "复核原始数据和方法，差异本身不能说明原因。"
+ },
+ "BLIND-04": {
+  "check_id": "K8",
+  "时间": "2026-12-19 02:14:18",
+  "circle_id": 4,
+  "顺着查到的": false,
+  "算法": "reconcile",
+  "数都在原文里": true,
+  "每个数指谁": "总数是 234 例 PD-D，剔除 17（不符合纳入标准）+23（排除标准）+4（中途退出），圈里的是最后纳入的 190 例",
+  "要求重读": false,
+  "引文全文": [
+   {
+    "页": 4,
+    "原文": "We prospectively analyzed 234 cases of Parkinson’s disease with depression (PD-D) admitted to our hospital from January 2022 to December 2024, of which 17 cases did not meet the inclusion criteria, 23 cases were excluded by the exclusion criteria, and 4 cases withdrew halfway, and finally 190 cases of PD-D were included."
+   }
+  ],
+  "圈住的数": "190",
+  "出处": "题集A.pdf 第 4 页：“We prospectively analyzed 234 cases of Parkinson’s disease with depression (PD-D) admitted to our hospital from January 2022 to December 2024, of which 17 cases did not meet the inclusion criteria, 23 cases were excluded by the exclusion criteria, and 4 cases withdrew halfway, and finally 190 cases of PD-D were included.”",
+  "算式": "234 − 17 − 23 − 4 = 190",
+  "结果": "吻合",
+  "可能的正当原因": [],
+  "建议": "在当前输入和精度下相符，仍需确认来源及方法。"
+ },
+ "BLIND-05": {
+  "check_id": "K9",
+  "时间": "2026-12-19 02:15:21",
+  "circle_id": 5,
+  "顺着查到的": false,
+  "算法": "pvalue",
+  "数都在原文里": true,
+  "每个数指谁": "圈里的是 cue type 效应的单因素重复测量方差分析的 p 值，F(2,35)=27.37，报告为 p<0.001",
+  "要求重读": false,
+  "引文全文": [
+   {
+    "页": 5,
+    "原文": "A one-way repeated-measures analysis of variance (ANOVA) was conducted on the threshold estimates to compare the effect of cue type in valid, invalid, and neutral cueing conditions. There was a significant effect of cue type, F(2, 35) = 27.37, p < 0.001, η2 = 0.439."
+   }
+  ],
+  "圈住的数": "p<0.001",
+  "出处": "题集A.pdf 第 5 页：“A one-way repeated-measures analysis of variance (ANOVA) was conducted on the threshold estimates to compare the effect of cue type in valid, invalid, and neutral cueing conditions. There was a significant effect of cue type, F(2, 35) = 27.37, p < 0.001, η2 = 0.439.”",
+  "算式": "F=27.37，df=['2', '35']，greater，按分布重算 p≈6.98127322383e-08",
+  "结果": "吻合",
+  "可能的正当原因": [],
+  "建议": "在当前输入和精度下相符，仍需确认来源及方法。"
+ },
+ "BLIND-06": {
+  "check_id": "K1",
+  "时间": "2026-12-19 02:05:04",
+  "circle_id": 1,
+  "顺着查到的": false,
+  "算法": "reconcile",
+  "数都在原文里": false,
+  "每个数指谁": "总数是全部纳入研究的 101 名患者；剔除的是复发信息缺失、未计入 Relapse 这一行统计的 2 人；88 是报告中 Relapse=No 的患者人数。",
+  "要求重读": false,
+  "引文全文": [
+   {
+    "页": 1,
+    "原文": "A total of 101 patients were included in this study. Descriptive statistics of patient and tumor characteristics are shown in Table 1. Relapse, n (%): Yes 11 (11.1%), No 88 (88.9%)."
+   }
+  ],
+  "圈住的数": "88",
+  "出处": "题集B.pdf 第 1 页：“A total of 101 patients were included in this study. Descriptive statistics of patient and tumor characteristics are shown in Table 1. Relapse, n (%): Yes 11 (11.1%), No 88 (88.9%).”",
+  "算式": "101 − 2 = 99",
+  "结果": "无法核验",
+  "可能的正当原因": [
+   "这些数不在引文里，请补上出处：2",
+   "先对照原文复核指数、负号和列名，再确认是否不一致"
+  ],
+  "建议": "补充证据或确认口径后再核验。"
+ },
+ "BLIND-07": {
+  "check_id": "K2",
+  "时间": "2026-12-19 02:06:40",
+  "circle_id": 2,
+  "顺着查到的": false,
+  "算法": "percentage",
+  "数都在原文里": true,
+  "每个数指谁": "42.9% 是 S1 组 Cognitive disorder = Yes 的患者比例；分子是 S1 组 Yes 的 18 人，分母是 S1 组总人数 39。",
+  "要求重读": false,
+  "引文全文": [
+   {
+    "页": 2,
+    "原文": "Subtype Control (N = 100), S1 (N = 39), S2 (N = 53), S3 (N = 56). Cognitive disorder, No. (%): No: Control 95 (95.0%), S1 24 (57.1%), S2 39 (78.0%), S3 44 (78.6%); Yes: Control 5 (5.00%), S1 18 (42.9%), S2 11 (22.0%), S3 12 (21.4%)."
+   }
+  ],
+  "圈住的数": "42.9%",
+  "出处": "题集B.pdf 第 2 页：“Subtype Control (N = 100), S1 (N = 39), S2 (N = 53), S3 (N = 56). Cognitive disorder, No. (%): No: Control 95 (95.0%), S1 24 (57.1%), S2 39 (78.0%), S3 44 (78.6%); Yes: Control 5 (5.00%), S1 18 (42.9%), S2 11 (22.0%), S3 12 (21.4%).”",
+  "算式": "18 ÷ 39 × 100% = 46.1538461538%",
+  "结果": "无法核验",
+  "可能的正当原因": [
+   "附近原文里的 3 ÷ 7 正好得到这个比例，可能是我挑错了分子或分母"
+  ],
+  "建议": "先确认这个比例说的是哪一群人。"
+ },
+ "BLIND-08": {
+  "check_id": "K3",
+  "时间": "2026-12-19 02:08:06",
+  "circle_id": 3,
+  "顺着查到的": false,
+  "算法": "percentage",
+  "数都在原文里": true,
+  "每个数指谁": "66.8% 是男性占全部参与者的比例；分子是男性 263 人，分母是总人数 394。",
+  "要求重读": false,
+  "引文全文": [
+   {
+    "页": 3,
+    "原文": "Participant characteristics (N = 394). Overall Number: 394; Male: 263 (66.8%), Female: 131 (33.2%)."
+   }
+  ],
+  "圈住的数": "66.8%",
+  "出处": "题集B.pdf 第 3 页：“Participant characteristics (N = 394). Overall Number: 394; Male: 263 (66.8%), Female: 131 (33.2%).”",
+  "算式": "263 ÷ 394 × 100% = 66.7512690355%",
+  "结果": "吻合",
+  "可能的正当原因": [],
+  "建议": "在当前输入和精度下相符，仍需确认来源及方法。"
+ },
+ "BLIND-09": {
+  "check_id": "K4",
+  "时间": "2026-12-19 02:09:24",
+  "circle_id": 4,
+  "顺着查到的": false,
+  "算法": "pvalue",
+  "数都在原文里": true,
+  "每个数指谁": "0.635 是恐惧情绪在两组间独立样本 t 检验的 p 值；统计量 t = 0.477，自由度 70，原文未说明单侧，按双侧计算。",
+  "要求重读": false,
+  "引文全文": [
+   {
+    "页": 4,
+    "原文": "No significant differences were observed between the two groups in terms of fearful emotion (t(70) = 0.477, p = 0.635, d = 0.112) or unpleasant emotion (t(70) = −0.691, p = 0.492, d = −0.163)."
+   }
+  ],
+  "圈住的数": "0.635",
+  "出处": "题集B.pdf 第 4 页：“No significant differences were observed between the two groups in terms of fearful emotion (t(70) = 0.477, p = 0.635, d = 0.112) or unpleasant emotion (t(70) = −0.691, p = 0.492, d = −0.163).”",
+  "算式": "t=0.477，df=['70']，two-sided，按分布重算 p≈0.634847962145",
+  "结果": "吻合",
+  "可能的正当原因": [],
+  "建议": "在当前输入和精度下相符，仍需确认来源及方法。"
+ },
+ "BLIND-10": {
+  "check_id": "K5",
+  "时间": "2026-12-19 02:11:16",
+  "circle_id": 5,
+  "顺着查到的": false,
+  "算法": "reconcile",
+  "数都在原文里": true,
+  "每个数指谁": "1131 是存在异常椎体（相邻椎体 T 值相差 1.0）的参与者人数；总数 2767，另两类分别是无排除椎体的 1080 人和骨折椎体的 556 人。",
+  "要求重读": false,
+  "引文全文": [
+   {
+    "页": 5,
+    "原文": "Dual-energy X-ray absorptiometry images of 2767 participants, including 1080 without excluded vertebrae, 556 with fractured vertebrae, and 1131 with abnormal vertebrae showing a 1.0 T-score difference compared to the adjacent vertebrae, were retrospectively reviewed."
+   }
+  ],
+  "圈住的数": "1131",
+  "出处": "题集B.pdf 第 5 页：“Dual-energy X-ray absorptiometry images of 2767 participants, including 1080 without excluded vertebrae, 556 with fractured vertebrae, and 1131 with abnormal vertebrae showing a 1.0 T-score difference compared to the adjacent vertebrae, were retrospectively reviewed.”",
+  "算式": "2767 − 1080 − 556 = 1131",
+  "结果": "吻合",
+  "可能的正当原因": [],
+  "建议": "在当前输入和精度下相符，仍需确认来源及方法。"
+ }
+}

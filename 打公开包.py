@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 H = Path(__file__).resolve().parent
-KEEP = ['README.md', 'CLAUDE.md', '打包.py', '打公开包.py', '测试插件.py', '.agents', 'plugins', '查数', '保密', '文献', '测试集', '盲测', '演示', '实据', '案例卡', '录屏']
+KEEP = ['README.md', 'CLAUDE.md', '打包.py', '打公开包.py', '测试插件.py', '.agents', 'plugins', '查数', '保密', '文献', '测试集', '盲测', '盲测二', '演示', '实据', '案例卡', '录屏']
 TEXT = {'.md', '.py', '.json', '.js', '.css', '.html', '.csv', '.txt', '.srt', '.mjs', '.svg'}
 BAD = {'邮箱': r'[\w.+-]+@(?:gmail|qq|163|outlook|hotmail|stu|icloud)[\w.-]*', '本机用户名': r'(?i)ssch[e]ner|LAPTOP-\w+',
        '密钥': r'\bsk-[\w-]{16,}|ghp_\w{20,}|(?i:bearer)\s+[\w.-]{20,}', '账号名': r'用户\d{4}\b', '手机号': r'(?<!\d)1[3-9]\d{9}(?!\d)'}
